@@ -1,6 +1,9 @@
 import axios from 'axios'
+import type { User } from '../types'
+
+const baseURL = (import.meta.env.VITE_API_URL || '/api').trim().replace(/\/+$/, '')
 export const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL,
   withCredentials: true,
   headers: { 'X-CareParse': '1' },
 })
@@ -11,7 +14,42 @@ export function setToken(t: string) {
 }
 api.interceptors.request.use((c) => {
   if (token) c.headers.Authorization = 'Bearer ' + token
+  if (c.url?.startsWith('/auth/') && !c.timeout) c.timeout = 20000
   return c
+})
+function isSession(value: unknown): value is User {
+  if (!value || typeof value !== 'object') return false
+  const user = value as Partial<User>
+  return (
+    typeof user.id === 'string' &&
+    typeof user.name === 'string' &&
+    typeof user.org === 'string' &&
+    typeof user.organization === 'string' &&
+    typeof user.demo === 'boolean' &&
+    ['ADMIN', 'REVIEWER', 'STAFF'].includes(user.role ?? '') &&
+    Array.isArray(user.memberships) &&
+    user.memberships.every((m) => typeof m?.id === 'string' && typeof m?.name === 'string')
+  )
+}
+
+// Static hosts can return the SPA shell with HTTP 200 for a missing API route.
+// Never let a page, or an unexpected JSON envelope, become an active session.
+api.interceptors.response.use((response) => {
+  const { data, config, headers } = response
+  const path = config.url
+  if (
+    String(headers['content-type']).toLowerCase().includes('text/html') ||
+    (path === '/auth/me' && !isSession(data)) ||
+    (path === '/auth/options' && typeof data?.demo !== 'boolean') ||
+    (path &&
+      ['/auth/login', '/auth/register', '/auth/demo', '/auth/refresh', '/auth/switch'].includes(
+        path,
+      ) &&
+      (typeof data?.token !== 'string' || !data.token))
+  ) {
+    throw new Error('Unexpected response from the CareParse API. Check the server connection.')
+  }
+  return response
 })
 export function renew() {
   return (refreshing ??= api

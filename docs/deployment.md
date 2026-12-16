@@ -100,6 +100,12 @@ For a **dedicated synthetic demo**, set `DEMO_MODE=true` and run `npm run db:see
 2. Set `VITE_API_URL` to the public Render URL plus `/api`. Deploy, then set Render's `FRONTEND_URL` to that exact Vercel origin and restart the service if needed. Preview deployment origins need their own matched backend configuration.
 3. Axios sends credentials. The production refresh cookie is host-only, HttpOnly, Secure, SameSite=None and scoped to `/api/auth`. The API rejects untrusted origins and requires a custom header for writes. Browsers that block third-party cookies can prevent refresh across unrelated Vercel and Render domains. Use same-site custom domains and verify a reload and refresh after ten minutes. Never move refresh credentials into localStorage.
 
+### Check the connection after deployment
+
+Open `https://<backend-host>/api/auth/options`. The response should be JSON containing `demo`, `aiAvailable` and `limit`. Set `VITE_API_URL=https://<backend-host>/api` in the Vercel project's Production environment, then redeploy the frontend. Set `FRONTEND_URL` on the backend to the exact HTTPS frontend origin with no trailing slash and restart the service. A static frontend alone cannot provide login or store records.
+
+Vercel sends browser routes such as `/patients` to the React app. The fallback excludes `/api` and `/assets` so a missing endpoint cannot return the app page as a successful login. If the API is offline or misconfigured, sign-in stays disabled and **Retry connection** checks again.
+
 ## Release checks
 
 Use a registered synthetic workspace and the sample files. Check sign-in, refresh, logout, duplicate upload, preview expiry, job completion and graceful restart during a job. Verify a second organization receives 404 for the first one's patient and that staff cannot approve records. Open a source citation, correct a finding, approve the record and download its export. Confirm public links cannot read bucket contents. Inspect request IDs, job attempts, cache hits and provider usage. Keep provider keys disabled on a public demo unless spending and access controls have been reviewed.

@@ -12,7 +12,7 @@ From the root after dependency installation, run `npm run build`, `npm test` and
 | --- | --- |
 | Backend build and frontend production build | Passed |
 | Backend tests | 13 passed. The optional live integration passed separately on fictional input |
-| React Testing Library with jsdom | 7 passed |
+| React Testing Library with jsdom | 9 passed |
 | PostgreSQL with pgvector and Redis | Migration, repeat seed and both integration scripts passed |
 | Root demo launch | Migration, seed, API and Vite started. Health, readiness, login, dashboard, cited query and logout passed |
 | k6 mixed workload | 56 of 56 logical operations passed |
@@ -20,7 +20,7 @@ From the root after dependency installation, run `npm run build`, `npm test` and
 
 Backend tests exercise refresh rotation, token replay, request guard, role changes, tenant isolation, file signatures, concurrent duplicates, job claims, invalid structured output, source evidence, review locks, ranking, cache invalidation, referral transitions, FHIR JSON schema checks and deletion. The mocked AI tests cover complementary findings, duplicate uploads, job replay, local fallback during an outage and exclusion of shared demo material from model calls. They also exercise rejected citation IDs, older empty records and patient name warnings.
 
-Frontend checks exercise demo login, compact navigation and sign-out, patient selection and upload confirmation, grid view, automatic upload settings, legacy lab previews and staff referral permissions. These tests exercise component behavior without checking actual layout, canvas rendering or browser cookie policies.
+Frontend checks exercise demo login, compact navigation and sign-out, patient selection and upload confirmation, grid view, rejection of HTML session responses, connection retries, automatic upload settings, legacy lab previews and staff referral permissions. These tests exercise component behavior without checking actual layout, canvas rendering or browser cookie policies.
 
 ### PostgreSQL and Redis integration
 

@@ -61,6 +61,45 @@ describe('Workspace controls', () => {
     await waitFor(() => expect(done).toHaveBeenCalledOnce())
     expect(post).toHaveBeenCalledWith('/auth/demo', {})
   })
+  it('rejects a rewritten HTML page or malformed session before rendering the workspace', async () => {
+    const response = (data: unknown, type = 'application/json') =>
+      api.get('/auth/me', {
+        adapter: async (config) => ({
+          config,
+          status: 200,
+          statusText: 'OK',
+          headers: { 'content-type': type },
+          data,
+        }),
+      })
+    await expect(
+      response('<!doctype html><div id="root"></div>', 'text/html; charset=utf-8'),
+    ).rejects.toThrow('Unexpected response')
+    await expect(response({ id: 'a', name: 'Missing memberships' })).rejects.toThrow(
+      'Unexpected response',
+    )
+    const session = {
+      id: 'a',
+      name: 'Example',
+      org: 'b',
+      organization: 'Fictional',
+      role: 'STAFF',
+      demo: false,
+      memberships: [{ id: 'b', name: 'Fictional' }],
+    }
+    expect((await response(session)).data).toEqual(session)
+  })
+  it('disables sign-in when the server is unreachable and retries the connection', async () => {
+    vi.spyOn(api, 'get')
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ data: { demo: true } })
+    renderPage(<SignIn done={vi.fn()} />)
+    expect((await screen.findByRole('alert')).textContent).toContain('can’t reach the server')
+    expect((screen.getByLabelText('Password') as HTMLInputElement).disabled).toBe(true)
+    fireEvent.click(screen.getByText('Retry connection'))
+    await screen.findByText('Explore demo workspace')
+    expect((screen.getByLabelText('Password') as HTMLInputElement).disabled).toBe(false)
+  })
   it('uses the selected patient and synthetic confirmation before enabling file selection', async () => {
     vi.spyOn(api, 'get').mockImplementation(
       async (url) =>

@@ -1174,6 +1174,15 @@ dialog::backdrop {
   width: min(100%, 370px);
   gap: 16px;
 }
+.login .hint.mismatch {
+  max-height: none;
+  margin: 0;
+  font-size: 14px;
+}
+.login .hint.mismatch p {
+  color: inherit;
+  margin: 0 0 8px;
+}
 .login form > small {
   justify-content: center;
   text-align: center;

@@ -9,7 +9,9 @@ export function SignIn({ done }: { done: () => void }) {
   const [register, set] = useState(false),
     [busy, working] = useState(false)
   const options = useData('/auth/options')
+  const ready = !!options.data && !options.isError
   async function submit(path: string, data: object) {
+    if (!ready || busy) return
     working(true)
     try {
       const r = await api.post('/auth/' + path, data)
@@ -65,6 +67,19 @@ export function SignIn({ done }: { done: () => void }) {
               ? 'Register a new synthetic training organization.'
               : 'Sign in to your CareParse workspace.'}
           </p>
+          {options.isError && (
+            <div className="hint mismatch" role="alert">
+              <p>CareParse can’t reach the server. Sign-in and registration are unavailable.</p>
+              <button
+                className="link"
+                type="button"
+                disabled={options.isFetching}
+                onClick={() => void options.refetch()}
+              >
+                {options.isFetching ? 'Connecting…' : 'Retry connection'}
+              </button>
+            </div>
+          )}
           {register && (
             <>
               <label>
@@ -79,12 +94,13 @@ export function SignIn({ done }: { done: () => void }) {
           )}
           <label>
             Email address
-            <input type="email" autoComplete="username" name="email" required />
+            <input type="email" autoComplete="username" name="email" disabled={!ready} required />
           </label>
           <label>
             Password
             <input
               type="password"
+              disabled={!ready}
               name="password"
               autoComplete={register ? 'new-password' : 'current-password'}
               minLength={register ? 12 : 1}
@@ -92,13 +108,19 @@ export function SignIn({ done }: { done: () => void }) {
               required
             />
           </label>
-          <Button disabled={busy}>
-            {register ? 'Create workspace' : 'Sign in'} <ArrowRight />
+          <Button disabled={busy || !ready}>
+            {options.isPending ? 'Connecting…' : register ? 'Create workspace' : 'Sign in'}{' '}
+            <ArrowRight />
           </Button>
-          <button type="button" className="link" onClick={() => set(!register)}>
+          <button
+            type="button"
+            className="link"
+            disabled={!ready || busy}
+            onClick={() => set(!register)}
+          >
             {register ? 'Back to sign in' : 'Register an organization'}
           </button>
-          {options.data?.demo && (
+          {ready && options.data?.demo && (
             <>
               <hr />
               <Button
