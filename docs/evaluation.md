@@ -11,14 +11,14 @@ From the root after dependency installation, run `npm run build`, `npm test` and
 | Check | Local result |
 | --- | --- |
 | Backend build and frontend production build | Passed |
-| Backend tests | 13 passed. The optional live integration passed separately on fictional input |
+| Backend tests | 14 passed. The optional live integration passed separately on fictional input |
 | React Testing Library with jsdom | 9 passed |
 | PostgreSQL with pgvector and Redis | Migration, repeat seed and both integration scripts passed |
 | Root demo launch | Migration, seed, API and Vite started. Health, readiness, login, dashboard, cited query and logout passed |
 | k6 mixed workload | 56 of 56 logical operations passed |
 | Browser visual checks | No browser session or screenshots in this run |
 
-Backend tests exercise refresh rotation, token replay, request guard, role changes, tenant isolation, file signatures, concurrent duplicates, job claims, invalid structured output, source evidence, review locks, ranking, cache invalidation, referral transitions, FHIR JSON schema checks and deletion. The mocked AI tests cover complementary findings, duplicate uploads, job replay, local fallback during an outage and exclusion of shared demo material from model calls. They also exercise rejected citation IDs, older empty records and patient name warnings.
+Backend tests exercise demo setup on an empty database, preservation of existing data across restarts, refresh rotation, token replay, request guard, role changes, tenant isolation, file signatures, concurrent duplicates, job claims, invalid structured output, source evidence, review locks, ranking, cache invalidation, referral transitions, FHIR JSON schema checks and deletion. The mocked AI tests cover complementary findings, duplicate uploads, job replay, local fallback during an outage and exclusion of shared demo material from model calls. They also exercise rejected citation IDs, older empty records and patient name warnings.
 
 Frontend checks exercise demo login, compact navigation and sign-out, patient selection and upload confirmation, grid view, rejection of HTML session responses, connection retries, automatic upload settings, legacy lab previews and staff referral permissions. These tests exercise component behavior without checking actual layout, canvas rendering or browser cookie policies.
 
@@ -33,7 +33,7 @@ npm run db:seed
 node --import tsx tests/demo-integration.ts
 ```
 
-The first integration script deliberately omits enqueue after an HTTP 202 to exercise reconciliation. It waits for the actual BullMQ worker to produce a reviewable record. The second checks the seeded organization, access denial in a different organization, approved export, page citations, metrics and readiness. Repeated seeding retained five patients, ten documents and seven pending records in each unmodified organization. These tests write data. Avoid aiming them at a shared demo that has already been edited.
+The first integration script deliberately omits enqueue after an HTTP 202 to exercise reconciliation. It waits for the actual BullMQ worker to produce a reviewable record. The second checks the seeded organization, access denial in a different organization, approved export, page citations, metrics and readiness. Repeated seeding keeps six patients, 15 documents and 12 pending records in Northstar and five patients, ten documents and seven pending records in Harbor. The demo test checks the 17 lab rows and source quotes in the five additional reports. These tests write data. Avoid aiming them at a shared demo that has already been edited.
 
 ### Optional live AI test
 

@@ -47,7 +47,16 @@ function labelAbove(lines: string[], index: number) {
   return i >= 0 && labelOK(lines[i]) ? i : undefined
 }
 
-function cellsFor(line: string) {
+function cellsFor(line: string, flagged: boolean) {
+  // Some PDF text layers collapse the result, repeated unit, interval and flag.
+  // Require both units to agree. Keep the original flag in the quoted row.
+  if (flagged) {
+    const row =
+      /^(.{1,110}?)\s+([<>≤≥]?[+-]?\d+(?:\.\d+)?)\s*(%|[x×]?10\^\d+\/\w+|[a-zµμ]+(?:\/[a-zµμ]+)?)\s+((?:(?:below|above)\s+|[<>≤≥]\s*|[+-]?\d+(?:\.\d+)?\s*[-–]\s*)[+-]?\d+(?:\.\d+)?\s*\3)\s+(?:normal|high|low|H|L)$/i.exec(
+        line,
+      )
+    if (row) return row.slice(1)
+  }
   const cells = line.split(/\s*(?:\t|\|)\s*| {2,}/).map((s) => s.trim())
   if (cells.length > 1) return cells
   // OCR can collapse all spacing. Accept a single-spaced row only with clear numeric boundaries.
@@ -68,13 +77,15 @@ export function labTables(pages: Page[]) {
     const isHeader = (s: string) => heading.test(s.replaceAll('|', ' '))
     if (!lines.some(isHeader)) continue
     hasTable = true
-    let inside = false
+    let inside = false,
+      flagged = false
     for (const [i, line] of lines.entries()) {
       const name = /^(?:patient\s+)?name\s*:\s*([^|\t]{2,140})$/i.exec(line)
       if (name && names.length < 100 && !names.some((f) => f.value === name[1]))
         names.push({ value: name[1], sourcePage: p.page, sourceText: line })
       if (isHeader(line)) {
         inside = true
+        flagged = /\bflag\s*$/i.test(line)
         continue
       }
       if (footer.test(line)) {
@@ -82,7 +93,7 @@ export function labTables(pages: Page[]) {
         continue
       }
       if (!inside || !line || line.length > 550) continue
-      const cells = cellsFor(line)
+      const cells = cellsFor(line, flagged)
       if (cells.length < 2 || cells.length > 4) continue
       let from = i
       const previous = labelAbove(lines, i)

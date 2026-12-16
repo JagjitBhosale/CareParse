@@ -31,5 +31,7 @@ export const fileTypes = [
   'Prescription',
   'Laboratory report',
   'Medical history',
+  'Radiology report',
+  'Consultation note',
   'Other clinical document',
 ]

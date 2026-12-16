@@ -7,11 +7,13 @@ try {
   const { token, user } = session.body
   assert.equal(user.organization, 'Northstar Health')
   const dashboard = await get('dashboard/stats', token).expect(200)
-  assert.equal(dashboard.body.patients, 5)
-  assert.equal(dashboard.body.documents, 10)
-  assert.equal(dashboard.body.pending, 7)
+  assert.equal(dashboard.body.patients, 6)
+  assert.equal(dashboard.body.documents, 15)
+  assert.equal(dashboard.body.pending, 12)
   const library = (await get('documents?status=PENDING', token).expect(200)).body
-  assert.equal(library.total, 7)
+  assert.equal(library.total, 12)
+  const casePatient = (await get('patients?q=CP-DEMO-001', token).expect(200)).body.items[0]
+  assert.equal(casePatient.documents, 5)
   const p = (await get('patients?q=CP-10701', token).expect(200)).body.items[0]
   const bundle = await get('patients/' + p.id + '/fhir', token).expect(200)
   assert.equal(bundle.body.entry[0].resource.birthDate, '1975-03-12')

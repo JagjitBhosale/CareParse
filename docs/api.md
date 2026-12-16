@@ -17,7 +17,7 @@ Base path `/api` on the Node service. [OpenAPI 3.0](openapi.json) lists 43 opera
 | GET /auth/options | Public. Returns `demo`, `aiAvailable` and the file size `limit` in MiB |
 | POST /auth/register | Public. Send name, organization, email and password. Creates an administrator. Use at least 12 characters and at most 72 UTF-8 bytes for new passwords |
 | POST /auth/login | Public. Send email and password |
-| POST /auth/demo | Public when enabled and seeded. Optional role ADMIN, REVIEWER or STAFF |
+| POST /auth/demo | Public when enabled. Optional role ADMIN, REVIEWER or STAFF. Returns 404 if disabled or 503 if the demo account is unavailable |
 | POST /auth/refresh | Requires refresh cookie. Returns a new access token and rotated cookie |
 | POST /auth/logout | Revokes the refresh family, clears the cookie and returns 204 |
 | GET /auth/me | Current membership and list of authorized organizations |

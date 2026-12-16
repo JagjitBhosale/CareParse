@@ -21,8 +21,8 @@ npm run demo
 
 The command installs missing dependencies, migrates the embedded database, creates two training organizations and starts the API and frontend. Open **[CareParse](http://127.0.0.1:5173)** and select **Explore demo workspace**. Use `127.0.0.1` consistently so the browser origin matches the API configuration.
 
-- **First visit** — Northstar Health starts with five fictional patients, ten documents and seven pending reviews.
-- **Next visit** — Stop the running process with Ctrl+C. Use `npm run dev` to start it again without seeding.
+- **First visit** — Northstar Health starts with six fictional patients, 15 documents and 12 pending reviews. Open **Patients** and search for `CP-DEMO-001` to see Aarav Demo’s five reports.
+- **Next visit** — Stop the running process with Ctrl+C. Use `npm run dev` to start it again. The server checks the demo accounts and preserves existing records.
 - **Service checks** — [API readiness](http://127.0.0.1:3000/ready) · [Swagger UI](http://127.0.0.1:3000/docs/) · [OpenAPI JSON](docs/openapi.json)
 
 <details>
@@ -41,6 +41,8 @@ Staff can register patients and upload documents. Reviewers and administrators c
 
 </details>
 
+When demo mode is enabled, the backend initializes missing training workspaces at startup. The first start can take longer while it processes the synthetic documents. See the [deployment guide](docs/deployment.md#migrate-safely) for hosted setup.
+
 ## Try the workflow
 
 ### 1. Choose or register a patient
@@ -49,7 +51,7 @@ In the shared demo, open **Patients** and search for `CP-10701`. In a new organi
 
 ### 2. Upload a report
 
-Select the patient, confirm the file contains synthetic data only and choose a PDF, PNG or JPEG. Try [the sample discharge summary](backend/database/seed/samples/CP-10701-0.pdf) for `CP-10701`. More examples are in the [sample library](backend/database/seed/samples), with [expected fields](backend/database/seed/ground-truth.json).
+Select the patient, confirm the file contains synthetic data only and choose a PDF, PNG or JPEG. Try [the sample discharge summary](backend/database/seed/samples/CP-10701-0.pdf) for `CP-10701`. The [sample library](backend/database/seed/samples) includes the 20 generated PDFs with [expected fields](backend/database/seed/ground-truth.json) and five synthetic reports for `CP-DEMO-001`. Those five cover blood tests, liver and kidney tests, a chest X-ray report, a consultation and discharge. Each remains pending for review. The reports provide age only, so the registration uses `1980-01-01` as a demo placeholder. No date of birth is extracted from the files.
 
 The server returns a job ID while the worker reads the file. Upload the same bytes for the same patient and processing version again to see duplicate detection. An existing job is reused.
 

@@ -83,7 +83,9 @@ npm run db:migrate
 
 The migration runner holds a transaction advisory lock on PostgreSQL. It checks the SHA-256 of previously applied files and applies each new ordered SQL file in the same transaction. A failure rolls back the transaction. Never edit an applied migration. Add a new numbered migration for forward fixes. Startup also runs this idempotent check before the worker starts. Use a direct database connection if the configured pooler does not support these operations.
 
-For a **dedicated synthetic demo**, set `DEMO_MODE=true` and run `npm run db:seed` once with the correct database and bucket, before starting the worker. This creates public demo accounts, 10 fictional patients, 20 documents and 10 referrals across two organizations. Do not attach other organizational data to those accounts. Seeding is separate from application startup and deployment. If a rollout fails, stop writes, revert the application to a schema-compatible version and use a forward fix or restore the verified backup together with matching storage objects.
+For a **dedicated synthetic demo**, set `DEMO_MODE=true`. After migrations and the private storage check, the server prepares the two training workspaces before starting the worker. A fresh setup creates public demo accounts, 11 fictional patients, 25 documents and 10 referrals across both organizations. The Northstar demo adds the five `CP-DEMO-001` reports to existing seeded databases once. The first startup can take longer while the sample files are processed. Later startups check for missing accounts and preserve existing training records. The demo never uses external AI.
+
+If **Explore demo workspace** reports that the demo is unavailable, check the Render startup logs for `Demo workspaces ready`. Verify the service can write to its database and private bucket, then restart it. For an explicit seed, run `npm run db:seed` from `backend` against the same database and storage environment. Running it against a local database has no effect on the deployed service. Keep registered data separate from these public accounts.
 
 ## Render
 

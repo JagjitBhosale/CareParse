@@ -50,13 +50,11 @@ auth.post('/auth/login', async (req, res) => {
 auth.post('/auth/demo', async (req, res) => {
   if (!env.DEMO_MODE) throw new Failure(404, 'Demo is disabled')
   const { role: r } = z.object({ role: role.default('ADMIN') }).parse(req.body ?? {})
-  const m = need(
-    await one(
-      'SELECT u.id,m.org_id FROM users u JOIN organization_memberships m ON u.id=m.user_id JOIN organizations o ON o.id=m.org_id WHERE o.demo AND u.email=$1 AND m.role=$2',
-      [r.toLowerCase() + '@north.example', r],
-    ),
-    'Seed the demo workspace first',
+  const m = await one(
+    'SELECT u.id,m.org_id FROM users u JOIN organization_memberships m ON u.id=m.user_id JOIN organizations o ON o.id=m.org_id WHERE o.demo AND u.email=$1 AND m.role=$2',
+    [r.toLowerCase() + '@north.example', r],
   )
+  if (!m) throw new Failure(503, 'The demo workspace is unavailable. Try again shortly.')
   send(res, await issue(await membership(m.id, m.org_id)))
 })
 auth.post('/auth/refresh', async (req, res) =>

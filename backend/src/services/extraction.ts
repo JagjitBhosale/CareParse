@@ -18,6 +18,9 @@ export function localExtraction(pages: Page[]) {
   const labs = labTables(pages)
   const heading = pages[0]?.content.toLowerCase() || ''
   const kind =
+    (/^consultation (?:&|and) medication record\s*$/im.test(heading)
+      ? 'Consultation note'
+      : undefined) ??
     types.find((t) => heading.includes(t.toLowerCase())) ??
     (labs.hasTable ? 'Laboratory report' : 'Other clinical document')
   const { result: local, truncated } = labeledFields(pages, kind)

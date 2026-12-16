@@ -1,6 +1,6 @@
 # CareParse project files
 
-121 files in the source release. Generated dependencies, build artifacts, private data and local credentials are excluded.
+128 files in the source release. Generated dependencies, build artifacts, private data and local credentials are excluded.
 
 ```text
 CareParse/
@@ -34,7 +34,12 @@ CareParse/
 │   │       │   ├── CP-10709-0.pdf
 │   │       │   ├── CP-10709-1.pdf
 │   │       │   ├── CP-10710-0.pdf
-│   │       │   └── CP-10710-1.pdf
+│   │       │   ├── CP-10710-1.pdf
+│   │       │   ├── CP-DEMO-001-01_blood_test.pdf
+│   │       │   ├── CP-DEMO-001-02_liver_kidney_panel.pdf
+│   │       │   ├── CP-DEMO-001-03_chest_xray.pdf
+│   │       │   ├── CP-DEMO-001-04_consultation_prescription.pdf
+│   │       │   └── CP-DEMO-001-05_discharge_summary.pdf
 │   │       ├── generate.ts
 │   │       └── ground-truth.json
 │   ├── scripts/
@@ -84,12 +89,14 @@ CareParse/
 │   │   ├── workers/
 │   │   │   └── pages.mjs
 │   │   ├── app.ts
+│   │   ├── demo.ts
 │   │   ├── migrate.ts
 │   │   ├── seed.ts
 │   │   └── server.ts
 │   ├── tests/
 │   │   ├── benchmark.ts
 │   │   ├── demo-integration.ts
+│   │   ├── demo.test.ts
 │   │   ├── extraction.test.ts
 │   │   ├── flows.test.ts
 │   │   ├── gemini.test.ts

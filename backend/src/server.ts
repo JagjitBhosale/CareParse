@@ -4,9 +4,22 @@ import { closeDB, migrate } from './repositories/db.js'
 import { createQueue } from './queues/jobs.js'
 import { redis } from './services/cache.js'
 import { checkStorage } from './services/storage.js'
+import { prepareDemoWorkspaces } from './demo.js'
 try {
   await migrate()
   await checkStorage()
+  // Keep registered workspaces available even if a demo fixture cannot be installed.
+  if (env.DEMO_MODE) {
+    try {
+      await prepareDemoWorkspaces()
+      log.info('Demo workspaces ready')
+    } catch (error: any) {
+      log.warn(
+        { code: error.code || error.name },
+        'Demo setup did not finish. Check the database and private storage before restarting.',
+      )
+    }
+  }
   const queue = await createQueue()
   const app = createApp(queue.ready)
   app.locals.enqueue = queue.enqueue
