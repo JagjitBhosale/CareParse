@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 650" width="1120" height="650" role="img" aria-labelledby="title desc">
+  <title id="title">CareParse hosted architecture</title>
+  <desc id="desc">The React client calls an Express API. One Node service handles intake, background processing and review. It connects to PostgreSQL, Redis, private file storage and an optional AI service.</desc>
+  <defs>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; fill: #142f4a }
+      .title { font-size: 24px; font-weight: 700 }
+      .label { font-size: 21px; font-weight: 700 }
+      .body { font-size: 18px; fill: #405871 }
+      .small { font-size: 16px; font-weight: 600; fill: #50667f }
+      .wire { fill: none; stroke: #718ba6; stroke-width: 2.5; stroke-linejoin: round }
+      .card { fill: #fff; stroke: #cbdbee; stroke-width: 1.5 }
+      .symbol { stroke: #136bd2; stroke-width: 2.3; stroke-linejoin: round; stroke-linecap: round; fill: none }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1 9 5 1 9" fill="none" stroke="#718ba6" stroke-width="1.65" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <rect width="1120" height="650" rx="24" fill="#f6f9fd"/>
+  <g transform="translate(35 47)">
+    <rect width="45" height="45" rx="13" fill="#197cda"/>
+    <path d="M22.5 11v23M11 22.5h23" stroke="#fff" stroke-linecap="round" stroke-width="7"/>
+    <circle cx="38" cy="38" r="7" fill="#20b49d" stroke="#f6f9fd" stroke-width="3"/>
+    <text x="58" y="30" class="title">CareParse</text>
+  </g>
+  <text x="1080" y="66" class="small" letter-spacing="1.5" text-anchor="end">HOSTED SETUP</text>
+  <text x="1080" y="90" class="body" text-anchor="end">Synthetic data only</text>
+  <rect class="card" x="317" y="26" width="486" height="91" rx="15"/>
+  <g class="symbol" transform="translate(345 52)">
+    <rect width="43" height="35" rx="5"/><path d="M1 10h41M7 5h1M13 5h1M8 18h9M8 25h23"/>
+  </g>
+  <text x="409" y="64" class="title">React + TypeScript</text>
+  <text x="409" y="91" class="body">Vercel · Upload, review and search</text>
+  <path class="wire" d="M560 120v59" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="580" y="157" class="small">HTTPS · /api</text>
+  <rect x="32" y="182" width="1056" height="234" rx="19" fill="#e7f1ff" stroke="#9dc2ec" stroke-width="1.5"/>
+  <text x="57" y="222" class="title">Node.js + Express</text>
+  <text x="1060" y="221" text-anchor="end" class="body">Render · One web service</text>
+  <g transform="translate(55 244)">
+    <rect width="311" height="148" rx="13" class="card"/>
+    <text x="21" y="35" class="label">Intake API</text>
+    <text x="21" y="66" class="body">Sessions and role checks</text>
+    <text x="21" y="93" class="body">Patient and file validation</text>
+    <text x="21" y="120" class="body">Duplicate detection</text>
+  </g>
+  <g transform="translate(404 244)">
+    <rect width="311" height="148" rx="13" class="card"/>
+    <text x="21" y="35" class="label">Background worker</text>
+    <text x="21" y="66" class="body">PDF text and English OCR</text>
+    <text x="21" y="93" class="body">Local rules and optional AI</text>
+    <text x="21" y="120" class="body">Evidence checks and indexing</text>
+  </g>
+  <g transform="translate(753 244)">
+    <rect width="311" height="148" rx="13" class="card"/>
+    <text x="21" y="35" class="label">Review and referrals</text>
+    <text x="21" y="66" class="body">Findings and source pages</text>
+    <text x="21" y="93" class="body">Cited patient search</text>
+    <text x="21" y="120" class="body">Decisions and FHIR export</text>
+  </g>
+  <path class="wire" d="M372 317h26" marker-end="url(#arrow)"/>
+  <path class="wire" d="M722 317h26" marker-end="url(#arrow)"/>
+  <g class="wire">
+    <path d="M560 416v33H157v32M560 449h137v32M426 449v32"/>
+    <path d="M697 449h266v32" stroke-dasharray="7 6"/>
+    <circle cx="560" cy="449" r="4" fill="#718ba6"/>
+  </g>
+  <g transform="translate(32 481)">
+    <rect width="250" height="141" rx="14" class="card"/>
+    <g class="symbol" transform="translate(20 19)"><ellipse cx="14" cy="5" rx="14" ry="5"/><path d="M0 5v19a14 5 0 0 0 28 0V5M0 14a14 5 0 0 0 28 0"/></g>
+    <text x="62" y="42" class="label">PostgreSQL</text>
+    <text x="20" y="81" class="body">Records and history</text>
+    <text x="20" y="110" class="small">Neon · pgvector</text>
+  </g>
+  <g transform="translate(301 481)">
+    <rect width="250" height="141" rx="14" class="card"/>
+    <g class="symbol" transform="translate(20 19)"><path d="M0 8 15 0 30 8 15 16ZM0 15l15 8 15-8M0 22l15 8 15-8"/></g>
+    <text x="62" y="42" class="label">Redis</text>
+    <text x="20" y="81" class="body">BullMQ jobs and cache</text>
+    <text x="20" y="110" class="small">Upstash · TCP / TLS</text>
+  </g>
+  <g transform="translate(570 481)">
+    <rect width="250" height="141" rx="14" class="card"/>
+    <g class="symbol" transform="translate(20 19)"><path d="M0 5q0-4 4-4h8l5 5h10q4 0 4 4v13q0 4-4 4H4q-4 0-4-4ZM0 11h31"/></g>
+    <text x="62" y="42" class="label">File storage</text>
+    <text x="20" y="81" class="body">Private originals</text>
+    <text x="20" y="110" class="small">Supabase Storage</text>
+  </g>
+  <g transform="translate(839 481)">
+    <rect width="250" height="141" rx="14" fill="#e5f7f3" stroke="#69baa9" stroke-dasharray="7 4" stroke-width="1.5"/>
+    <g class="symbol" transform="translate(20 19)" style="stroke:#0d806d"><path d="M13 1Q14 13 26 14Q14 15 13 28Q12 15 0 14Q12 13 13 1ZM27 0v8M23 4h8"/></g>
+    <text x="62" y="42" class="label">Optional AI</text>
+    <text x="20" y="81" class="body">Text and embeddings</text>
+    <text x="20" y="110" class="small">Registered teams only</text>
+  </g>
+</svg>

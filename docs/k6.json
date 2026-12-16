@@ -1,0 +1,111 @@
+{
+  "environment": "k6 2.4.0, local Express over HTTP, PostgreSQL 16 with pgvector, Redis 7, BullMQ, simulated processing, 2026-12-15",
+  "outcomes": {
+    "accepted": 1,
+    "duplicates": 7,
+    "completedSearches": 20,
+    "staleRevisionRetries": 4,
+    "dashboard": 28
+  },
+  "metrics": {
+    "http_req_failed": {
+      "passes": 0,
+      "fails": 62,
+      "value": 0
+    },
+    "http_req_sending": {
+      "avg": 0.07358548387096774,
+      "p(50)": 0,
+      "p(95)": 0.546115,
+      "max": 1.2933
+    },
+    "vus_max": {
+      "value": 12,
+      "min": 12,
+      "max": 12
+    },
+    "http_reqs": {
+      "count": 62,
+      "rate": 30.87597276121683
+    },
+    "http_req_duration": {
+      "max": 200.3818,
+      "avg": 85.85765322580644,
+      "p(50)": 67.32159999999999,
+      "p(95)": 195.04784999999998
+    },
+    "checks": {
+      "passes": 56,
+      "fails": 0,
+      "thresholds": {
+        "rate>0.99": false
+      },
+      "value": 1
+    },
+    "vus": {
+      "max": 8,
+      "value": 4,
+      "min": 4
+    },
+    "http_req_blocked": {
+      "avg": 0.40108225806451603,
+      "p(50)": 0,
+      "p(95)": 2.386689999999998,
+      "max": 3.389
+    },
+    "iterations": {
+      "count": 56,
+      "rate": 27.887975397228104
+    },
+    "http_req_tls_handshaking": {
+      "max": 0,
+      "avg": 0,
+      "p(50)": 0,
+      "p(95)": 0
+    },
+    "http_req_waiting": {
+      "avg": 85.54459838709673,
+      "p(50)": 67.09615,
+      "p(95)": 195.04784999999998,
+      "max": 198.5244
+    },
+    "data_received": {
+      "rate": 112086.7531170664,
+      "count": 225074
+    },
+    "http_req_connecting": {
+      "max": 3.389,
+      "avg": 0.30076774193548383,
+      "p(50)": 0,
+      "p(95)": 1.428745
+    },
+    "http_req_duration{expected_response:true}": {
+      "max": 200.3818,
+      "avg": 85.85765322580644,
+      "p(50)": 67.32159999999999,
+      "p(95)": 195.04784999999998
+    },
+    "api_latency": {
+      "max": 192.9797,
+      "avg": 79.62835892857144,
+      "p(50)": 62.8361,
+      "p(95)": 182.789725
+    },
+    "http_req_receiving": {
+      "avg": 0.23946935483870962,
+      "p(50)": 0,
+      "p(95)": 0.73935,
+      "max": 1.5116
+    },
+    "iteration_duration": {
+      "avg": 306.2063678571429,
+      "p(50)": 263.8424,
+      "p(95)": 648.1427249999999,
+      "max": 649.3598
+    },
+    "data_sent": {
+      "count": 58898,
+      "rate": 29331.178124034657
+    }
+  }
+}

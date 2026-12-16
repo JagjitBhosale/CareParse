@@ -1,0 +1,30 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+data/
+uploads/
+*.sqlite*
+*.tsbuildinfo
+.vercel/
+.DS_Store
+coverage/
+*.log
+
+# Local tooling and credentials
+.agents/
+skills-lock.json
+.codex/
+*.pem
+*.key
+*.p12
+.npmrc
+.envrc
+
+# Keep private inputs and database copies out of source control.
+*.dump
+*.bak
+*.pgdata
+*.pdf
+!backend/database/seed/samples/CP-*.pdf

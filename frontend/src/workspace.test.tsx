@@ -1,0 +1,189 @@
+// @vitest-environment jsdom
+import { describe, it, expect, vi, afterEach } from 'vitest'
+import { render, screen, fireEvent, cleanup, waitFor } from '@testing-library/react'
+import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { QueryClientProvider, QueryClient } from '@tanstack/react-query'
+import { Session } from './contexts/session'
+import { Shell } from './layouts/Shell'
+import { SignIn } from './pages/SignIn'
+import { Documents } from './pages/Documents'
+import { Review } from './pages/Review'
+import { Referrals } from './pages/Referrals'
+import { api } from './services/api'
+import type { User } from './types'
+import type { ReactElement } from 'react'
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+vi.mock('./components/Viewer', () => ({
+  Viewer: ({ page }: { page: number }) => <div>Viewer {page}</div>,
+}))
+const renderPage = (node: ReactElement, role: User['role'] = 'ADMIN', path = '/', demo = true) =>
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <QueryClientProvider
+        client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
+      >
+        <Session.Provider
+          value={{
+            id: 'a',
+            org: 'b',
+            role,
+            name: 'Demo',
+            email: 'a@example.test',
+            organization: 'Synthetic',
+            demo,
+            memberships: [],
+          }}
+        >
+          {node}
+        </Session.Provider>
+      </QueryClientProvider>
+    </MemoryRouter>,
+  )
+describe('Workspace controls', () => {
+  it('expands the document sidebar and signs out from the toolbar', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { pending: 2, metrics: { failed: 0 } } })
+    const onLogout = vi.fn()
+    renderPage(<Shell onLogout={onLogout} />, 'ADMIN', '/documents')
+    fireEvent.click(screen.getByLabelText('Expand menu'))
+    expect(screen.getByLabelText('Collapse menu')).toBeTruthy()
+    fireEvent.click(screen.getByLabelText('Sign out'))
+    expect(onLogout).toHaveBeenCalledOnce()
+  })
+  it('starts a synthetic demo session', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({ data: { demo: true } })
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { token: 'test' } }),
+      done = vi.fn()
+    renderPage(<SignIn done={done} />)
+    fireEvent.click(await screen.findByText('Explore demo workspace'))
+    await waitFor(() => expect(done).toHaveBeenCalledOnce())
+    expect(post).toHaveBeenCalledWith('/auth/demo', {})
+  })
+  it('uses the selected patient and synthetic confirmation before enabling file selection', async () => {
+    vi.spyOn(api, 'get').mockImplementation(
+      async (url) =>
+        ({
+          data:
+            url === '/auth/options'
+              ? { demo: true, limit: 12 }
+              : {
+                  page: 1,
+                  limit: 12,
+                  total: 1,
+                  items: url.startsWith('/patients')
+                    ? [{ id: 'p', first_name: 'Elena', last_name: 'Brook', mrn: 'A' }]
+                    : [],
+                },
+        }) as any,
+    )
+    renderPage(<Documents />, 'STAFF')
+    const button = screen.getByText('Choose files') as HTMLButtonElement
+    expect(button.disabled).toBe(true)
+    await screen.findByText('Elena Brook · A')
+    fireEvent.change(screen.getByLabelText('Patient'), { target: { value: 'p' } })
+    fireEvent.click(screen.getByRole('checkbox'))
+    expect(button.disabled).toBe(false)
+    fireEvent.click(screen.getByLabelText('Grid view'))
+    expect(screen.getByLabelText('Grid view').className).toContain('selected')
+  })
+  it.each([false, true])(
+    'uses a single automatic upload flow with demo account = %s',
+    async (demo) => {
+      vi.spyOn(api, 'get').mockImplementation(
+        async (url) =>
+          ({
+            data:
+              url === '/auth/options'
+                ? { demo: true, aiAvailable: true, limit: 12 }
+                : {
+                    page: 1,
+                    limit: 12,
+                    total: 1,
+                    items: url.startsWith('/patients')
+                      ? [{ id: 'p', first_name: 'Ira', last_name: 'Test', mrn: 'A' }]
+                      : [],
+                  },
+          }) as any,
+      )
+      const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { duplicate: false } })
+      const { container } = renderPage(<Documents />, 'ADMIN', '/documents', demo)
+      expect(await screen.findByText('Automatic extraction')).toBeTruthy()
+      await screen.findByText(demo ? /Simulated extraction uses/ : /sent to Google/)
+      await screen.findByText('Ira Test · A')
+      fireEvent.change(screen.getByLabelText('Patient'), { target: { value: 'p' } })
+      fireEvent.click(screen.getByRole('checkbox'))
+      fireEvent.change(container.querySelector('input[type="file"]')!, {
+        target: { files: [new File(['synthetic'], 'sample.pdf', { type: 'application/pdf' })] },
+      })
+      await screen.findByText('Queued')
+      expect(post).toHaveBeenCalledOnce()
+      expect((post.mock.calls[0][1] as FormData).get('mode')).toBe(demo ? 'demo' : 'auto')
+    },
+  )
+  it('shows local lab rows for older empty records and links to their page without saving', async () => {
+    HTMLDialogElement.prototype.showModal ??= function () {
+      this.open = true
+    }
+    HTMLDialogElement.prototype.close ??= function () {
+      this.open = false
+    }
+    const doc = {
+      id: '1',
+      record_id: '2',
+      mode: 'demo',
+      review: 'PENDING',
+      filename: 'example.pdf',
+      patient: 'Test Example',
+    }
+    const reading = {
+      test: 'Marker',
+      result: '2',
+      unit: 'pg',
+      sourcePage: 2,
+      sourceText: 'Marker 2 pg',
+      value: 'Marker 2 pg',
+    }
+    const result = {
+      record: { status: 'PENDING', original: {} },
+      findings: [],
+      pages: [{}, {}],
+      labPreview: [reading],
+    }
+    vi.spyOn(api, 'get').mockImplementation(
+      async (url) =>
+        ({
+          data: url.endsWith('/extraction') ? result : url === '/documents/1' ? doc : { items: [] },
+        }) as any,
+    )
+    const post = vi.spyOn(api, 'post')
+    renderPage(
+      <Routes>
+        <Route path="/review/:id" element={<Review />} />
+      </Routes>,
+      'ADMIN',
+      '/review/1',
+    )
+    fireEvent.click(await screen.findByText('Marker · 2 pg'))
+    expect(screen.getByText('Viewer 2')).toBeTruthy()
+    fireEvent.click(screen.getAllByText('Add')[1])
+    expect((screen.getByLabelText('Source quote') as HTMLTextAreaElement).value).toBe('Marker 2 pg')
+    expect(post).not.toHaveBeenCalled()
+  })
+  it('hides referral transitions from staff', async () => {
+    vi.spyOn(api, 'get').mockResolvedValue({
+      data: {
+        page: 1,
+        total: 1,
+        limit: 12,
+        transitions: { RECEIVED: ['PROCESSING'] },
+        items: [{ id: 'r', status: 'RECEIVED', patient: 'Alex Example' }],
+      },
+    })
+    renderPage(<Referrals />, 'STAFF')
+    await screen.findByText('Alex Example')
+    expect(screen.queryByText('New referral')).toBeNull()
+    expect(screen.queryByText('Move to…')).toBeNull()
+  })
+})

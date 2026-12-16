@@ -1,0 +1,546 @@
+[
+  {
+    "filename": "CP-10701-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Discharge summary",
+    "patient": {
+      "first_name": "Elena",
+      "last_name": "Brooks",
+      "mrn": "CP-10701",
+      "gender": "female",
+      "dob": "1975-03-12",
+      "contact": "person0@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Elena Brooks",
+        "MRN: CP-10701",
+        "Date of birth: 1975-03-12",
+        "Gender: female"
+      ],
+      [
+        "Diagnosis: Asthma",
+        "Medication: Albuterol 90 mcg",
+        "Allergy: Latex",
+        "History: Asthma documented in 2021"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10701-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Referral form",
+    "patient": {
+      "first_name": "Elena",
+      "last_name": "Brooks",
+      "mrn": "CP-10701",
+      "gender": "female",
+      "dob": "1975-03-12",
+      "contact": "person0@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Elena Brooks",
+        "MRN: CP-10701",
+        "Date of birth: 1975-03-12",
+        "Gender: female"
+      ],
+      [
+        "Referrer: Lakeview Clinic",
+        "Specialty: Cardiology",
+        "Reason: Follow-up records",
+        "Missing: Referrer phone number"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10702-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Prescription",
+    "patient": {
+      "first_name": "Noah",
+      "last_name": "Ashford",
+      "mrn": "CP-10702",
+      "gender": "male",
+      "dob": "1977-03-12",
+      "contact": "person1@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Noah Ashford",
+        "MRN: CP-10702",
+        "Date of birth: 1977-03-12",
+        "Gender: male"
+      ],
+      [
+        "Medication: Cetirizine 10 mg",
+        "Allergy: Penicillin",
+        "Medication: Saline spray 0.65%"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10702-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Laboratory report",
+    "patient": {
+      "first_name": "Noah",
+      "last_name": "Ashford",
+      "mrn": "CP-10702",
+      "gender": "male",
+      "dob": "1977-03-12",
+      "contact": "person1@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Noah Ashford",
+        "MRN: CP-10702",
+        "Date of birth: 1977-03-12",
+        "Gender: male"
+      ],
+      [
+        "Laboratory: Hemoglobin 13.5 g/dL on 2026-03-02",
+        "Laboratory: Sodium 139 mmol/L on 2026-03-02"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10703-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Medical history",
+    "patient": {
+      "first_name": "Maya",
+      "last_name": "Patel",
+      "mrn": "CP-10703",
+      "gender": "female",
+      "dob": "1979-03-12",
+      "contact": "person2@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Maya Patel",
+        "MRN: CP-10703",
+        "Date of birth: 1979-03-12",
+        "Gender: female"
+      ],
+      [
+        "History: Migraine recorded in 2022",
+        "Procedure: Ultrasound on 2025-10-10",
+        "Diagnosis: Migraine",
+        "Date of birth: 1979-03-14",
+        "Conflict: Two different dates of birth"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10703-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Discharge summary",
+    "patient": {
+      "first_name": "Maya",
+      "last_name": "Patel",
+      "mrn": "CP-10703",
+      "gender": "female",
+      "dob": "1979-03-12",
+      "contact": "person2@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Maya Patel",
+        "MRN: CP-10703",
+        "Date of birth: 1979-03-12",
+        "Gender: female"
+      ],
+      [
+        "Diagnosis: Asthma",
+        "Medication: Albuterol 90 mcg",
+        "Allergy: Latex",
+        "History: Asthma documented in 2021"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10704-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Referral form",
+    "patient": {
+      "first_name": "Luca",
+      "last_name": "Silva",
+      "mrn": "CP-10704",
+      "gender": "male",
+      "dob": "1981-03-12",
+      "contact": "person3@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Luca Silva",
+        "MRN: CP-10704",
+        "Date of birth: 1981-03-12",
+        "Gender: male"
+      ],
+      [
+        "Referrer: Lakeview Clinic",
+        "Specialty: Cardiology",
+        "Reason: Follow-up records",
+        "Missing: Referrer phone number"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10704-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Prescription",
+    "patient": {
+      "first_name": "Luca",
+      "last_name": "Silva",
+      "mrn": "CP-10704",
+      "gender": "male",
+      "dob": "1981-03-12",
+      "contact": "person3@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Luca Silva",
+        "MRN: CP-10704",
+        "Date of birth: 1981-03-12",
+        "Gender: male"
+      ],
+      [
+        "Medication: Cetirizine 10 mg",
+        "Allergy: Penicillin",
+        "Medication: Saline spray 0.65%"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10705-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Laboratory report",
+    "patient": {
+      "first_name": "Ivy",
+      "last_name": "Chen",
+      "mrn": "CP-10705",
+      "gender": "female",
+      "dob": "1983-03-12",
+      "contact": "person4@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Ivy Chen",
+        "MRN: CP-10705",
+        "Date of birth: 1983-03-12",
+        "Gender: female"
+      ],
+      [
+        "Laboratory: Hemoglobin 13.5 g/dL on 2026-03-02",
+        "Laboratory: Sodium 139 mmol/L on 2026-03-02"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10705-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Medical history",
+    "patient": {
+      "first_name": "Ivy",
+      "last_name": "Chen",
+      "mrn": "CP-10705",
+      "gender": "female",
+      "dob": "1983-03-12",
+      "contact": "person4@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Ivy Chen",
+        "MRN: CP-10705",
+        "Date of birth: 1983-03-12",
+        "Gender: female",
+        "History: Migraine recorded in 2022",
+        "Procedure: Ultrasound on 2025-10-10",
+        "Diagnosis: Migraine"
+      ]
+    ],
+    "scan": true
+  },
+  {
+    "filename": "CP-10706-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Discharge summary",
+    "patient": {
+      "first_name": "Sam",
+      "last_name": "Rivera",
+      "mrn": "CP-10706",
+      "gender": "male",
+      "dob": "1985-03-12",
+      "contact": "person5@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Sam Rivera",
+        "MRN: CP-10706",
+        "Date of birth: 1985-03-12",
+        "Gender: male"
+      ],
+      [
+        "Diagnosis: Asthma",
+        "Medication: Albuterol 90 mcg",
+        "Allergy: Latex",
+        "History: Asthma documented in 2021"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10706-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Referral form",
+    "patient": {
+      "first_name": "Sam",
+      "last_name": "Rivera",
+      "mrn": "CP-10706",
+      "gender": "male",
+      "dob": "1985-03-12",
+      "contact": "person5@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Sam Rivera",
+        "MRN: CP-10706",
+        "Date of birth: 1985-03-12",
+        "Gender: male"
+      ],
+      [
+        "Referrer: Lakeview Clinic",
+        "Specialty: Cardiology",
+        "Reason: Follow-up records",
+        "Missing: Referrer phone number"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10707-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Prescription",
+    "patient": {
+      "first_name": "Juno",
+      "last_name": "Wells",
+      "mrn": "CP-10707",
+      "gender": "female",
+      "dob": "1987-03-12",
+      "contact": "person6@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Juno Wells",
+        "MRN: CP-10707",
+        "Date of birth: 1987-03-12",
+        "Gender: female"
+      ],
+      [
+        "Medication: Cetirizine 10 mg",
+        "Allergy: Penicillin",
+        "Medication: Saline spray 0.65%"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10707-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Laboratory report",
+    "patient": {
+      "first_name": "Juno",
+      "last_name": "Wells",
+      "mrn": "CP-10707",
+      "gender": "female",
+      "dob": "1987-03-12",
+      "contact": "person6@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Juno Wells",
+        "MRN: CP-10707",
+        "Date of birth: 1987-03-12",
+        "Gender: female"
+      ],
+      [
+        "Laboratory: Hemoglobin 13.5 g/dL on 2026-03-02",
+        "Laboratory: Sodium 139 mmol/L on 2026-03-02"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10708-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Medical history",
+    "patient": {
+      "first_name": "Ravi",
+      "last_name": "Ellis",
+      "mrn": "CP-10708",
+      "gender": "male",
+      "dob": "1989-03-12",
+      "contact": "person7@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Ravi Ellis",
+        "MRN: CP-10708",
+        "Date of birth: 1989-03-12",
+        "Gender: male"
+      ],
+      [
+        "History: Migraine recorded in 2022",
+        "Procedure: Ultrasound on 2025-10-10",
+        "Diagnosis: Migraine"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10708-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Discharge summary",
+    "patient": {
+      "first_name": "Ravi",
+      "last_name": "Ellis",
+      "mrn": "CP-10708",
+      "gender": "male",
+      "dob": "1989-03-12",
+      "contact": "person7@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Ravi Ellis",
+        "MRN: CP-10708",
+        "Date of birth: 1989-03-12",
+        "Gender: male"
+      ],
+      [
+        "Diagnosis: Asthma",
+        "Medication: Albuterol 90 mcg",
+        "Allergy: Latex",
+        "History: Asthma documented in 2021"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10709-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Referral form",
+    "patient": {
+      "first_name": "Aria",
+      "last_name": "Bennett",
+      "mrn": "CP-10709",
+      "gender": "female",
+      "dob": "1991-03-12",
+      "contact": "person8@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Aria Bennett",
+        "MRN: CP-10709",
+        "Date of birth: 1991-03-12",
+        "Gender: female"
+      ],
+      [
+        "Referrer: Lakeview Clinic",
+        "Specialty: Cardiology",
+        "Reason: Follow-up records",
+        "Missing: Referrer phone number"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10709-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Prescription",
+    "patient": {
+      "first_name": "Aria",
+      "last_name": "Bennett",
+      "mrn": "CP-10709",
+      "gender": "female",
+      "dob": "1991-03-12",
+      "contact": "person8@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Aria Bennett",
+        "MRN: CP-10709",
+        "Date of birth: 1991-03-12",
+        "Gender: female"
+      ],
+      [
+        "Medication: Cetirizine 10 mg",
+        "Allergy: Penicillin",
+        "Medication: Saline spray 0.65%"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10710-0.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Laboratory report",
+    "patient": {
+      "first_name": "Finn",
+      "last_name": "Cooper",
+      "mrn": "CP-10710",
+      "gender": "male",
+      "dob": "1993-03-12",
+      "contact": "person9@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Finn Cooper",
+        "MRN: CP-10710",
+        "Date of birth: 1993-03-12",
+        "Gender: male"
+      ],
+      [
+        "Laboratory: Hemoglobin 13.5 g/dL on 2026-03-02",
+        "Laboratory: Sodium 139 mmol/L on 2026-03-02"
+      ]
+    ],
+    "scan": false
+  },
+  {
+    "filename": "CP-10710-1.pdf",
+    "label": "SYNTHETIC DEMO DATA — NOT A REAL PATIENT RECORD",
+    "title": "Medical history",
+    "patient": {
+      "first_name": "Finn",
+      "last_name": "Cooper",
+      "mrn": "CP-10710",
+      "gender": "male",
+      "dob": "1993-03-12",
+      "contact": "person9@example.test"
+    },
+    "pages": [
+      [
+        "Patient: Finn Cooper",
+        "MRN: CP-10710",
+        "Date of birth: 1993-03-12",
+        "Gender: male"
+      ],
+      [
+        "History: Migraine recorded in 2022",
+        "Procedure: Ultrasound on 2025-10-10",
+        "Diagnosis: Migraine"
+      ]
+    ],
+    "scan": false
+  }
+]

@@ -1,0 +1,67 @@
+{
+  "measuredAt": "2026-12-15T10:44:26.405Z",
+  "node": "v24.19.0",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12500H",
+  "method": "Isolated PGlite + pgvector, local OCR, simulated extraction and token-hash vectors, in-memory cache, Supertest. No network services.",
+  "extraction": {
+    "tp": 146,
+    "predictions": 146,
+    "expected": 146,
+    "precision": 1,
+    "recall": 1
+  },
+  "retrieval": {
+    "questions": 20,
+    "recall_at_3": {
+      "keyword": 1,
+      "vector": 1,
+      "hybrid": 1
+    },
+    "cited_pages": 24,
+    "matching_pages": 24,
+    "citation_accuracy": 1
+  },
+  "dashboard": {
+    "n": 30,
+    "p50_ms": 10.67,
+    "p95_ms": 18.53
+  },
+  "patient_list": {
+    "n": 30,
+    "p50_ms": 6.38,
+    "p95_ms": 9.93
+  },
+  "uncached": {
+    "n": 30,
+    "p50_ms": 3.53,
+    "p95_ms": 4.84
+  },
+  "cached": {
+    "n": 30,
+    "p50_ms": 2.97,
+    "p95_ms": 4.22
+  },
+  "chat": {
+    "n": 15,
+    "p50_ms": 11.96,
+    "p95_ms": 18.12
+  },
+  "cacheHitRatio": 0.5401459854014599,
+  "geminiCalls": 0,
+  "processing": [
+    {
+      "concurrency": 1,
+      "documents": 20,
+      "elapsed_s": 5.89,
+      "documents_per_second": 3.4,
+      "mean_queue_wait_s": 3.01
+    },
+    {
+      "concurrency": 2,
+      "documents": 20,
+      "elapsed_s": 2.76,
+      "documents_per_second": 7.24,
+      "mean_queue_wait_s": 1.36
+    }
+  ]
+}

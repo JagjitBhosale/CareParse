@@ -1,0 +1,49 @@
+name: CareParse
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+            frontend/package-lock.json
+      - run: npm ci
+      - run: npm run setup
+      - run: npm run build
+      - run: npm test
+      - run: docker compose config --quiet
+  integration:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        ports: ["5432:5432"]
+        env:
+          POSTGRES_PASSWORD: synthetic-ci
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 15
+      redis:
+        image: redis:7-alpine
+        ports: ["6379:6379"]
+    env:
+      DATABASE_URL: postgresql://postgres:synthetic-ci@127.0.0.1:5432/postgres
+      REDIS_URL: redis://127.0.0.1:6379
+      DEMO_MODE: "true"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci && npm run build
+      - run: npm run db:migrate
+      - run: node --import tsx tests/queue-integration.ts
+      - run: npm run db:seed
+      - run: node --import tsx tests/demo-integration.ts
