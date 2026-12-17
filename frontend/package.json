@@ -12,6 +12,7 @@
   "dependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "motion": "^15.0.3",
     "lucide-react": "^0.468.0",
     "@fontsource-variable/inter": "^5",
     "@tanstack/react-query": "^5",

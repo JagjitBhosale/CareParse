@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Routes, Route, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { Toaster } from 'sonner'
 import '@fontsource-variable/inter'
@@ -10,6 +10,7 @@ import { Session } from './contexts/session'
 import type { User } from './types'
 import { Shell } from './layouts/Shell'
 import { SignIn } from './pages/SignIn'
+const Landing = lazy(() => import('./landing/Landing'))
 const Overview = lazy(() => import('./pages/Overview').then((m) => ({ default: m.Overview })))
 import { Patients, Patient } from './pages/Patients'
 import { Documents } from './pages/Documents'
@@ -23,6 +24,8 @@ const cache = new QueryClient({
 if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark')
 function App() {
   const nav = useNavigate(),
+    location = useLocation(),
+    [opening, setOpening] = useState(false),
     [epoch, change] = useState(0)
   const { data: user, isPending } = useQuery<User>({
     queryKey: ['me', epoch],
@@ -30,6 +33,7 @@ function App() {
     staleTime: Infinity,
   })
   function reset() {
+    setOpening(false)
     setToken('')
     cache.clear()
     change((n) => n + 1)
@@ -39,16 +43,21 @@ function App() {
     window.addEventListener('signed-out', reset)
     return () => window.removeEventListener('signed-out', reset)
   }, [])
-  if (isPending) return <div className="empty">Loading CareParse…</div>
-  if (!user)
+  function signedIn() {
+    if (location.pathname === '/' && location.hash) nav('/', { replace: true })
+    setOpening(true)
+    cache.clear()
+    change((n) => n + 1)
+  }
+  // Restore an existing session in parallel with the public page, even on a cold start.
+  if (!user && location.pathname === '/' && !(opening && isPending))
     return (
-      <SignIn
-        done={() => {
-          cache.clear()
-          change((n) => n + 1)
-        }}
-      />
+      <Suspense fallback={null}>
+        <Landing done={signedIn} />
+      </Suspense>
     )
+  if (isPending) return <div className="empty">Loading CareParse…</div>
+  if (!user) return <SignIn done={signedIn} />
   return (
     <Session.Provider value={user}>
       <Suspense fallback={<div className="empty">Opening workspace…</div>}>
