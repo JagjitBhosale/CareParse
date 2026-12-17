@@ -111,7 +111,7 @@ export function Assistant() {
             {[
               'What medications are documented?',
               'Are any allergies documented?',
-              'What information is missing?',
+              'What are the lab results?',
               'What conditions are mentioned?',
             ].map((s) => (
               <Button

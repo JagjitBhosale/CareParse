@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, Check, Plus, X, Pencil, Download, FileSearch } from 'lucide-react'
+import { ArrowLeft, Check, CheckCheck, Plus, X, Pencil, Download, FileSearch } from 'lucide-react'
 import { Button } from '../components/ui/button'
 import { Status, Empty, Loading, Modal, FileBadge, SearchBox } from '../components/Common'
 import { Viewer } from '../components/Viewer'
@@ -27,6 +27,11 @@ const groups = [
   'conflictingInformation',
 ]
 export function Review() {
+  const { id } = useParams()
+  // A pending confirmation and its note belong only to the selected document.
+  return <DocumentReview key={id} />
+}
+function DocumentReview() {
   const { id } = useParams(),
     [params] = useSearchParams(),
     user = useSession()
@@ -35,6 +40,7 @@ export function Review() {
     [quote, highlight] = useState(''),
     [tab, select] = useState('Findings'),
     [note, write] = useState(''),
+    [batch, confirmBatch] = useState<{ version: string; count: number; unsupported: number }>(),
     [edit, show] = useState<Row>()
   const files = useData<Page>('/documents?limit=40&q=' + encodeURIComponent(q))
   const file = useData('/documents/' + id, true),
@@ -46,11 +52,14 @@ export function Review() {
   const can = user.canReview && r?.record.status === 'PENDING'
   const method = r?.record.original?.processing?.method
   const preview: Row[] = r?.labPreview ?? []
+  const pending: Row[] = r?.findings.filter((f: Row) => f.status === 'PENDING') ?? []
+  const stale = batch && (!can || batch.version !== r?.pendingVersion)
   const endpoint = '/records/' + d.record_id
   function update(fn: () => Promise<unknown>, text: string) {
     void act(async () => {
       await fn()
       show(undefined)
+      confirmBatch(undefined)
       write('')
     }, text)
   }
@@ -319,6 +328,27 @@ export function Review() {
               </div>
               {can && (
                 <div className="review-actions">
+                  {pending.length > 0 && r.pendingVersion && tab === 'Findings' && (
+                    <div className="between">
+                      <small>
+                        {pending.length} pending {pending.length === 1 ? 'finding' : 'findings'}
+                      </small>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy}
+                        onClick={() =>
+                          confirmBatch({
+                            version: r.pendingVersion,
+                            count: pending.length,
+                            unsupported: pending.filter((f) => f.evidence !== 'MATCHED').length,
+                          })
+                        }
+                      >
+                        <CheckCheck /> Verify all
+                      </Button>
+                    </div>
+                  )}
                   <input
                     placeholder="Review note"
                     aria-label="Review note"
@@ -357,6 +387,79 @@ export function Review() {
           )}
         </section>
       </div>
+      {batch && (
+        <Modal title="Verify all pending findings?" close={() => confirmBatch(undefined)}>
+          <form
+            className="stack"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (stale || busy || (batch.unsupported > 0 && !note.trim())) return
+              update(
+                async () => {
+                  try {
+                    await api.post(endpoint + '/verify-all', {
+                      pendingVersion: batch.version,
+                      note,
+                    })
+                  } catch (error) {
+                    void query.refetch()
+                    throw error
+                  }
+                },
+                batch.count + ' ' + (batch.count === 1 ? 'finding' : 'findings') + ' verified',
+              )
+            }}
+          >
+            <div className="break-words">
+              <b>{d.patient}</b>
+              <p>{d.filename}</p>
+            </div>
+            {stale ? (
+              <p className="hint mismatch" role="alert">
+                The record changed. Close this window and review the latest findings.
+              </p>
+            ) : (
+              <>
+                <p>
+                  Confirm you checked all <b>{batch.count}</b> pending{' '}
+                  {batch.count === 1 ? 'finding' : 'findings'} against the source. Verified and
+                  rejected findings stay unchanged. Approval is a separate step.
+                </p>
+                {r?.nameMismatch && (
+                  <p className="hint mismatch" role="alert">
+                    The name on the report differs from the selected patient. Check the patient
+                    before continuing.
+                  </p>
+                )}
+                {batch.unsupported > 0 && (
+                  <p className="hint mismatch" role="alert">
+                    {batch.unsupported} {batch.unsupported === 1 ? 'quote could' : 'quotes could'}{' '}
+                    not be matched. Describe how you checked the evidence manually.
+                  </p>
+                )}
+                <label>
+                  Verification note {batch.unsupported ? '(required)' : '(optional)'}
+                  <textarea
+                    maxLength={1500}
+                    value={note}
+                    required={!!batch.unsupported}
+                    onChange={(e) => write(e.target.value)}
+                  />
+                </label>
+              </>
+            )}
+            <div className="between">
+              <Button type="button" variant="outline" onClick={() => confirmBatch(undefined)}>
+                Cancel
+              </Button>
+              <Button disabled={busy || !!stale || (!!batch.unsupported && !note.trim())}>
+                <CheckCheck />
+                Verify {batch.count} {batch.count === 1 ? 'finding' : 'findings'}
+              </Button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {edit && (
         <Modal
           title={edit.id ? 'Correct finding' : 'Add missing finding'}

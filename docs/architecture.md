@@ -93,11 +93,12 @@ flowchart TD
     I -->|Yes| J[Answer with page links]
     I -->|No| K[Insufficient evidence]
     G -->|No| L[Find relevant local excerpts]
+    H -->|Unavailable or empty response| L
     L -->|Matched| J
     L -->|No match| K
 ```
 
-The [retrieval service](../backend/src/services/retrieval.ts) scores each candidate by summing `1 / (k + rank)` across result lists. The default `k` is 60. It looks up selected passage IDs again under the same patient and organization before generating a response. A citation contains a page, excerpt, document ID and review status at query time.
+The [retrieval service](../backend/src/services/retrieval.ts) expands common spellings and abbreviations and scores each candidate by summing `1 / (k + rank)` across result lists. The default `k` is 60. Hybrid search reserves space for the top three text matches. It looks up selected passage IDs again under the same patient and organization before generating a response. The [local matcher](../backend/src/services/localEvidence.ts) uses page layout to identify sentences and table rows, then checks that the excerpts occur in the retrieved passages. A citation contains a page, excerpt, document ID and review status at query time.
 
 ## Referral decisions
 

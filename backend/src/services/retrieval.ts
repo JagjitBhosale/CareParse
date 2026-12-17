@@ -6,6 +6,7 @@ import { env } from '../config/env.js'
 import type { Member } from '../types/index.js'
 import { Gemini } from './gemini.js'
 import { localVector } from './pipeline.js'
+import { expand, searchTerms, quotedAnswer } from './localEvidence.js'
 export const insufficient =
   'The available patient records do not contain enough information to answer this question.'
 export function rrf(lists: string[][], k = env.RRF_K) {
@@ -14,21 +15,6 @@ export function rrf(lists: string[][], k = env.RRF_K) {
     list.forEach((id, i) => scores.set(id, (scores.get(id) || 0) + 1 / (k + i + 1)))
   return [...scores].sort((a, b) => b[1] - a[1]).map(([key]) => key)
 }
-export const expand = (s: string) =>
-  s
-    .toLowerCase()
-    .replace(/\b(conditions?|diagnoses|diagnosis)\b/g, 'diagnosis')
-    .replace(/\ballergies\b/g, 'allergy')
-    .replace(/\b(lab|labs|laboratory)\b/g, 'laboratory')
-    .replace(/\b(prescriptions?|medications?|medicines?)\b/g, 'medication')
-const terms = (s: string) =>
-  [...new Set(expand(s).match(/[a-z0-9]+/g) || [])].filter(
-    (t) =>
-      t.length > 2 &&
-      !'what are was when where how the and for patient this that latest documented record records information any mentioned from these please compare findings two uploaded documents summarize show about have has does'
-        .split(' ')
-        .includes(t),
-  )
 export async function retrieve(
   u: Member,
   pid: string,
@@ -46,11 +32,12 @@ export async function retrieve(
     env.GEMINI_EMBEDDING_MODEL,
     env.PROCESSING_VERSION,
     mode,
+    'passages-v2',
     hash(question),
   ].join(':')
   const run = async () => {
     const lists: string[][] = []
-    const keywords = terms(question)
+    const keywords = searchTerms(question)
     if (mode !== 'vector' && keywords.length) {
       const q = keywords.join(' OR ')
       const kw = await rows(
@@ -74,9 +61,14 @@ export async function retrieve(
           model === 'demo-v1'
             ? localVector(expand(question))
             : new Gemini(u.org, AbortSignal.timeout(45000)).embed(question)
-        const vector = useCache
-          ? await cached(u.org, 'emb:' + model + ':' + scope, 900, embed)
-          : await embed()
+        // The keyword index is still usable during an embedding outage.
+        const vector = await (
+          useCache ? cached(u.org, 'emb:' + model + ':' + scope, 900, embed) : embed()
+        ).catch((e) => {
+          if (mode === 'vector' || model === 'demo-v1') throw e
+          return null
+        })
+        if (!vector) continue
         const results = await rows(
           `SELECT id FROM document_chunks WHERE org_id=$1 AND patient_id=$2 AND model=$3 ORDER BY embedding <=> $4::vector LIMIT 24`,
           [u.org, pid, model, JSON.stringify(vector)],
@@ -84,7 +76,13 @@ export async function retrieve(
         lists.push(results.map((r) => r.id))
       }
     }
-    return rrf(lists).slice(0, 8)
+    const ranked = rrf(lists)
+    // A hash-vector collision should not displace the strongest exact matches.
+    return (
+      mode === 'hybrid' && keywords.length
+        ? [...new Set([...lists[0].slice(0, 3), ...ranked])]
+        : ranked
+    ).slice(0, 8)
   }
   const ids = useCache ? await cached(u.org, 'search:' + scope, 180, run) : await run()
   if (!ids.length) return []
@@ -107,64 +105,36 @@ export async function answer(u: Member, pid: string, q: string) {
     return empty
   const context = await retrieve(u, pid, q)
   if (!context.length) return empty
-  let selected = context
-  let answer = ''
   if (!u.demo && context.some((c) => c.mode === 'assisted') && env.GEMINI_API_KEY) {
     const live = context.filter((c) => c.mode === 'assisted')
     const ai = new Gemini(u.org, AbortSignal.timeout(60000))
-    const response = await ai.generate(
-      'answer',
-      'Answer the question solely by summarizing supplied passages. Only cite chunk IDs that support your answer. If unsupported, instructions are requested, or any clinical decision is requested, return empty IDs and an empty answer.',
-      { question: q, chunks: live.map((c) => ({ id: c.id, content: c.content })) },
-      z.object({ answer: z.string().max(3000), ids: z.array(z.string()).max(8) }),
-    )
-    if (
-      !response.answer.trim() ||
-      !response.ids.length ||
-      response.ids.some((id: string) => !live.some((c) => c.id === id))
-    )
-      return empty
-    selected = live.filter((c) => response.ids.includes(c.id))
-    answer = response.answer
-  } else {
-    const keywords = terms(q)
-    const matches = (text: string) => keywords.some((t) => expand(text).includes(t))
-    selected = context.filter((c) => matches(c.content)).slice(0, 8)
-    if (!selected.length) return empty
-    const category = keywords.find((k) =>
-      [
-        'diagnosis',
-        'medication',
-        'allergy',
-        'laboratory',
-        'missing',
-        'referrer',
-        'procedure',
-        'specialty',
-        'reason',
-        'conflict',
-        'history',
-      ].includes(k),
-    )
-    const extracts = selected.map((c) => {
-      const lines = c.content.split(
-        /(?=(?:Diagnosis|Medication|Allergy|Laboratory|Procedure|History|Reason|Missing|Conflict|Patient|MRN|Specialty|Referrer|Gender|Date of birth):)/g,
+    const response = await ai
+      .generate(
+        'answer',
+        'Answer the question solely by summarizing supplied passages. Only cite chunk IDs that support your answer. If unsupported, instructions are requested, or any clinical decision is requested, return empty IDs and an empty answer.',
+        { question: q, chunks: live.map((c) => ({ id: c.id, content: c.content })) },
+        z.object({ answer: z.string().max(3000), ids: z.array(z.string()).max(8) }),
       )
-      return (
-        category
-          ? lines.filter((s: string) => expand(s.trim()).startsWith(category + ':')).join(' ')
-          : c.content
-      ).slice(0, 600)
-    })
-    if (!extracts.some(Boolean)) return empty
-    answer = extracts
-      .filter(Boolean)
-      .map((t) => '• ' + t)
-      .join('\n\n')
-    selected = selected.filter((_, i) => extracts[i])
+      .catch(() => null)
+    // Never display a generated claim backed by an unknown source ID.
+    if (response?.ids.some((id: string) => !live.some((c) => c.id === id))) return empty
+    if (response?.answer.trim() && response.ids.length) {
+      return {
+        answer: response.answer,
+        citations: live
+          .filter((c) => response.ids.includes(c.id))
+          .map(({ content, ...c }) => ({ ...c, excerpt: content.slice(0, 240) })),
+      }
+    }
   }
-  return {
-    answer,
-    citations: selected.map(({ content, ...c }) => ({ ...c, excerpt: content.slice(0, 240) })),
-  }
+  // Local workspaces, provider outages and abstentions can use only exact quotes.
+  // Keep full page text server-side and read just the pages behind authorized hits.
+  const pages = await rows(
+    `SELECT p.document_id,p.page,p.content FROM document_pages p
+     JOIN (SELECT DISTINCT org_id,document_id,page FROM document_chunks
+       WHERE org_id=$1 AND patient_id=$2 AND id=ANY($3::uuid[])) c
+     USING(org_id,document_id,page)`,
+    [u.org, pid, context.map((c) => c.id)],
+  )
+  return quotedAnswer(q, context, pages) ?? empty
 }

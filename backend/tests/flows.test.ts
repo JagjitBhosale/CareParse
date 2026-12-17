@@ -309,6 +309,16 @@ test('automatic uploads merge both sources and do not repeat AI calls on duplica
     ])
     expect(sent.chunks.length).toBeGreaterThan(0)
     expect(sent.chunks.every((c) => allowed.some((row) => row.id === c.id))).toBe(true)
+    generate
+      .mockRejectedValueOnce(Error('Provider unavailable'))
+      .mockResolvedValueOnce({ answer: '', ids: [] })
+    for (const question of ['Are any allergies documented?', 'What allergies are mentioned?']) {
+      const { body } = await post('chat/query', a).send({ patientId: pid, question }).expect(200)
+      expect(body.answer).toContain('Penicillin')
+      expect(
+        body.citations.some((c: { excerpt: string }) => c.excerpt.includes('Penicillin')),
+      ).toBe(true)
+    }
   } finally {
     vi.restoreAllMocks()
     env.GEMINI_API_KEY = ''

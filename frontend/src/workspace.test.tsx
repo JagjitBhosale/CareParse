@@ -161,13 +161,72 @@ describe('Workspace controls', () => {
       expect((post.mock.calls[0][1] as FormData).get('mode')).toBe(demo ? 'demo' : 'auto')
     },
   )
-  it('shows local lab rows for older empty records and links to their page without saving', async () => {
+  function supportDialogs() {
     HTMLDialogElement.prototype.showModal ??= function () {
       this.open = true
     }
     HTMLDialogElement.prototype.close ??= function () {
       this.open = false
     }
+  }
+  it('confirms only pending findings together and requires a manual check for unsupported quotes', async () => {
+    supportDialogs()
+    const doc = {
+      id: '1',
+      record_id: '2',
+      mode: 'demo',
+      review: 'PENDING',
+      filename: 'sample.pdf',
+      patient: 'Test Example',
+    }
+    const result = {
+      record: { status: 'PENDING', original: {} },
+      pendingVersion: 'snapshot',
+      pages: [{}],
+      findings: ['PENDING', 'VERIFIED', 'PENDING', 'REJECTED'].map((status, i) => ({
+        id: String(i),
+        category: 'medications',
+        status,
+        page: 1,
+        value: 'Sample ' + i,
+        quote: 'Sample',
+        evidence: i === 2 ? 'UNSUPPORTED' : 'MATCHED',
+      })),
+    }
+    vi.spyOn(api, 'get').mockImplementation(
+      async (url) =>
+        ({
+          data: url.endsWith('/extraction') ? result : url === '/documents/1' ? doc : { items: [] },
+        }) as any,
+    )
+    const post = vi.spyOn(api, 'post').mockResolvedValue({ data: { verified: 2 } })
+    renderPage(
+      <Routes>
+        <Route path="/review/:id" element={<Review />} />
+      </Routes>,
+      'REVIEWER',
+      '/review/1',
+    )
+    fireEvent.click(await screen.findByText('Verify all'))
+    fireEvent.click(screen.getByText('Cancel'))
+    expect(post).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByText('Verify all'))
+    const confirm = screen.getByRole('button', { name: 'Verify 2 findings' }) as HTMLButtonElement
+    expect(confirm.disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText(/Verification note/), {
+      target: { value: 'Checked both' },
+    })
+    fireEvent.click(confirm)
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith('/records/2/verify-all', {
+        pendingVersion: 'snapshot',
+        note: 'Checked both',
+      }),
+    )
+    expect(post).toHaveBeenCalledTimes(1)
+  })
+  it('shows local lab rows for older empty records and links to their page without saving', async () => {
+    supportDialogs()
     const doc = {
       id: '1',
       record_id: '2',

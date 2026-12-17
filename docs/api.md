@@ -1,6 +1,6 @@
 # CareParse API
 
-Base path `/api` on the Node service. [OpenAPI 3.0](openapi.json) lists 43 operations, including the probes. The server generates the spec from the Express route tree at `/openapi.json` and serves read-only Swagger at `/docs/`.
+Base path `/api` on the Node service. [OpenAPI 3.0](openapi.json) lists 44 operations, including the probes. The server generates the spec from the Express route tree at `/openapi.json` and serves read-only Swagger at `/docs/`.
 
 ## Request conventions
 
@@ -65,6 +65,7 @@ An accepted upload returns `{documentId, jobId, duplicate: false}`. An identical
 | --- | --- |
 | PATCH /findings/{id} | Send value and optional note to edit and return to PENDING, or action REJECTED and optional note |
 | POST /findings/{id}/verify | A note is required for an unsupported quote |
+| POST /records/{id}/verify-all | Reviewer or admin. Send `pendingVersion` from the extraction response and a `note` if any pending quote is unsupported. Returns the verified count. A changed pending set or locked record returns 409. Approval stays separate. |
 | POST /records/{id}/findings | Send category, value, positive page, quote and optional note. The source page must exist |
 | POST /records/{id}/notes | Send a nonempty note |
 | POST /records/{id}/approve | Optional note. All findings must be decided and at least one verified. The approved record becomes immutable |

@@ -57,11 +57,13 @@ The server returns a job ID while the worker reads the file. Upload the same byt
 
 ### 3. Check the evidence
 
-Open **Clinical Review** and select a pending document. Choose a finding to jump to its page. Check the patient, value, units and quote. Correct, reject or verify the finding. Use **Add** to record missing evidence. Approval requires at least one verified finding and no pending findings. Approval locks the record.
+Open **Clinical Review** and select a pending document. Choose a finding to jump to its page. Check the patient, value, units and quote. Correct or reject individual findings and use **Add** to record missing evidence.
+
+After checking the remaining findings against the source, choose **Verify all** and confirm the count. This verifies only pending findings in the open document. If any quote is unmatched, describe your manual check in the verification note. **Approve record** is a separate step that requires at least one verified finding and no pending findings. Approval locks the record.
 
 ### 4. Ask a question and follow the citation
 
-In **AI Assistant**, select `CP-10701` and ask *What medications are documented?* Open the citation to compare the answer with page 2. Search uses original passages, including material awaiting review. A matching quote alone cannot establish that a value is correct.
+In **AI Assistant**, select `CP-10701` and ask *What medications are documented?* Open the citation to compare the answer with page 2. For Aarav Demo (`CP-DEMO-001`), try *Are any allergies documented?* or *What is the haemoglobin level?* Search uses original passages, including material awaiting review. A matching quote alone cannot establish that a value is correct.
 
 ### 5. Track a referral or export a record
 

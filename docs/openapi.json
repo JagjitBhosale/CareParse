@@ -1493,6 +1493,81 @@
         }
       }
     },
+    "/api/records/{id}/verify-all": {
+      "post": {
+        "tags": [
+          "records"
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CareParse",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Session required"
+          },
+          "403": {
+            "description": "Permission denied"
+          },
+          "404": {
+            "description": "Not found"
+          },
+          "409": {
+            "description": "Conflict"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pendingVersion": {
+                    "type": "string",
+                    "description": "From the latest extraction response",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "note": {
+                    "type": "string",
+                    "description": "Required if any pending quote is unsupported"
+                  }
+                },
+                "required": [
+                  "pendingVersion"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/records/{id}/findings": {
       "post": {
         "tags": [

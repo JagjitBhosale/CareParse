@@ -7,7 +7,19 @@ import { labTables, nameDiffers } from '../validators/labTables.js'
 import { id, need, Failure } from '../utils/http.js'
 import { categories, evidence } from '../validators/clinical.js'
 import type { Member } from '../types/index.js'
+import { hash } from '../services/cache.js'
 export const reviews = Router()
+// Both reads use the same order. Bind confirmation to the exact set and values
+// the reviewer saw, including changes that don't change the pending count.
+function pendingVersion(findings: Record<string, unknown>[]) {
+  return hash(
+    JSON.stringify(
+      findings
+        .filter((f) => f.status === 'PENDING')
+        .map((f) => [f.id, f.value, f.category, f.page, f.quote, f.evidence, f.updated_at]),
+    ),
+  )
+}
 reviews.get('/documents/:id/extraction', async (req, res) => {
   const org = req.member.org,
     d = await doc(org, id.parse(req.params.id))
@@ -46,6 +58,7 @@ reviews.get('/documents/:id/extraction', async (req, res) => {
   res.json({
     record,
     findings,
+    pendingVersion: pendingVersion(findings),
     pages,
     history,
     labPreview,
@@ -110,6 +123,42 @@ reviews.post('/findings/:id/verify', review, async (req, res) => {
     await decide(req.member, id.parse(req.params.id), {
       action: 'VERIFIED',
       note: note.parse(req.body?.note),
+    }),
+  )
+})
+reviews.post('/records/:id/verify-all', review, async (req, res) => {
+  const u = req.member
+  const input = z
+    .object({ pendingVersion: z.string().regex(/^[a-f0-9]{64}$/), note })
+    .parse(req.body)
+  res.json(
+    await change(u, async () => {
+      const r = await lock(u, id.parse(req.params.id))
+      const pending = await rows(
+        "SELECT * FROM clinical_findings WHERE org_id=$1 AND record_id=$2 AND status='PENDING' ORDER BY page,category,id FOR UPDATE",
+        [u.org, r.id],
+      )
+      if (!pending.length || input.pendingVersion !== pendingVersion(pending))
+        throw new Failure(
+          409,
+          'The pending findings changed. Recheck this document before verifying.',
+        )
+      if (pending.some((f) => f.evidence !== 'MATCHED') && !input.note)
+        throw new Failure(400, 'Document your manual evidence check in a note')
+      // All review mutations take the same record lock. Write one history item
+      // per finding in a single statement, without modifying the approval state.
+      await rows(
+        `WITH verified AS (
+         UPDATE clinical_findings SET status='VERIFIED',reviewer=$3,reviewed_at=now(),updated_at=now()
+         WHERE org_id=$1 AND record_id=$2 AND status='PENDING'
+         RETURNING org_id,record_id,id,reviewer,value
+       )
+       INSERT INTO clinical_reviews(org_id,record_id,finding_id,reviewer,action,note,before_value,after_value)
+       SELECT org_id,record_id,id,reviewer,'VERIFIED',$4,value,value FROM verified`,
+        [u.org, r.id, u.id, input.note],
+      )
+      await audit(u, 'Verified ' + pending.length + ' pending findings', r.id, r.patient_id)
+      return { verified: pending.length }
     }),
   )
 })

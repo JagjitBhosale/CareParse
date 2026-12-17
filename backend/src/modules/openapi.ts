@@ -39,6 +39,14 @@ const bodies: Record<string, Record<string, unknown>> = {
   },
   '/findings/{id}': { action: { enum: ['PENDING', 'REJECTED'] }, value: string, note: string },
   '/findings/{id}/verify': { note: string },
+  '/records/{id}/verify-all': {
+    pendingVersion: {
+      ...string,
+      description: 'From the latest extraction response',
+      pattern: '^[a-f0-9]{64}$',
+    },
+    note: { ...string, description: 'Required if any pending quote is unsupported' },
+  },
   '/records/{id}/approve': { note: string },
   '/records/{id}/notes': { note: string },
   '/records/{id}/findings': {
@@ -128,7 +136,17 @@ export function openAPI(api: Router) {
           ...(properties
             ? {
                 requestBody: {
-                  content: { [contentType]: { schema: { type: 'object', properties } } },
+                  content: {
+                    [contentType]: {
+                      schema: {
+                        type: 'object',
+                        properties,
+                        ...(path === '/records/{id}/verify-all'
+                          ? { required: ['pendingVersion'] }
+                          : {}),
+                      },
+                    },
+                  },
                 },
               }
             : {}),
