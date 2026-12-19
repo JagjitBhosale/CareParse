@@ -11,8 +11,8 @@
     "db:migrate": "tsx src/migrate.ts",
     "db:seed": "tsx src/seed.ts",
     "benchmark": "tsx tests/benchmark.ts",
-    "samples": "tsx database/seed/generate.ts"
-    ,"upstash:check": "node scripts/verify-upstash.mjs"
+    "samples": "tsx database/seed/generate.ts",
+    "upstash:check": "node scripts/verify-upstash.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.3.14",
@@ -37,7 +37,6 @@
     "pdfkit": "^0.17",
     "pg": "^8.13.1",
     "pino": "^10",
-    "rate-limit-redis": "^4",
     "sharp": "^0.34",
     "swagger-ui-express": "^5",
     "tesseract.js": "^6",

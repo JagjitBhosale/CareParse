@@ -10,11 +10,11 @@ One Express process serves the API and runs background work. The browser holds a
 
 Uploads require a synthetic-data confirmation, MIME checks and a patient membership check. An organization, patient, SHA-256 and processing-version constraint resolves races. The transaction writes both the document and job. The worker recovers missed deliveries from PostgreSQL. Storage keys use generated IDs. Signed links expire after 60 seconds.
 
-The BullMQ worker claims a queued row atomically. Job IDs combine the database job UUID and generation. A periodic scan reconciles missed deliveries and a startup pass reclaims interrupted jobs. When Redis is absent in development only, a bounded in-memory runner calls the same processor. PDF reading and local English OCR run in a worker thread. Local extraction reads labeled fields and lab tables. With a configured key, registered workspaces also send synthetic page text for structured extraction. The worker merges equivalent findings by category and page. It preserves conflicting single values for review and saves both source outputs. If AI extraction fails, local findings remain available. If embedding fails, the worker recomputes all vectors for that document locally. Validation, page storage, evidence flags and 768-dimensional vectors commit together.
+The worker claims a queued PostgreSQL row atomically. It uses direct delivery with Upstash and BullMQ on dedicated Redis by default. Job IDs combine the database job UUID and generation. A periodic scan reconciles missed deliveries and a startup pass reclaims interrupted jobs. Both delivery modes enforce concurrency and job start limits. PDF reading and local English OCR run in a worker thread. Local extraction reads labeled fields and lab tables. With a configured key, registered workspaces also send synthetic page text for structured extraction. The worker merges equivalent findings by category and page. It preserves conflicting single values for review and saves both source outputs. If AI extraction fails, local findings remain available. If embedding fails, the worker recomputes all vectors for that document locally. Validation, page storage, evidence flags and 768-dimensional vectors commit together.
 
 Each original structured response is immutable. Reviewers can amend individual values, reject or verify findings, add manual evidence and leave notes. Approval locks the record. Unsupported quotes require a note before verification. An approved record is distinct from the original source, whose text remains unverified.
 
-Retrieval runs PostgreSQL English full-text ranking and cosine search on the authorized patient. Reciprocal rank fusion uses k=60. Redis caches result IDs, never raw chunks. Keys include organization, principal, permissions, patient, revision and model. Mutations bump the organization revision inside their transaction. Citations must resolve to actual context IDs. Demo answers quote passages. Shared demo accounts never call the external model. New uploads use automatic extraction by default.
+Retrieval runs PostgreSQL English full-text ranking and cosine search on the authorized patient. Reciprocal rank fusion uses k=60. The cache stores result IDs, never raw chunks. A bounded in-memory cache takes over during Redis outages. Keys include organization, principal, permissions, patient, revision and model. Mutations bump the organization revision inside their transaction. Citations must resolve to actual context IDs. Demo answers quote passages. Shared demo accounts never call the external model. New uploads use automatic extraction by default.
 
 Referrals require human transitions. Approval and decline only follow review. A FHIR collection contains patient registration data and verified findings from approved records. The R4 JSON definitions are derived from the [HL7 FHIR R4 schemas](https://hl7.org/fhir/R4/fhir.schema.json.zip) (CC0). The generic nested ResourceList is replaced by separate validation of each supported entry. This checks structural requirements, not terminology, profiles or clinical validity.
 
@@ -54,7 +54,7 @@ sequenceDiagram
     participant A as Express
     participant P as PostgreSQL
     participant S as Storage
-    participant Q as Redis
+    participant Q as Job delivery (direct or BullMQ)
     participant W as In-process worker
     U->>A: File, patient and synthetic confirmation
     A->>P: Check membership, patient and content hash
@@ -75,7 +75,7 @@ sequenceDiagram
     end
 ```
 
-The unique key combines organization, patient, SHA-256 and processing version. Concurrent callers share the winning row. Each retry claims a matching generation, and a transaction commits all derived data. A startup scan reclaims interrupted jobs. Every 20 seconds a reconciliation pass resubmits work that missed Redis and retries pending file deletions. Failed jobs remain visible to administrators.
+The unique key combines organization, patient, SHA-256 and processing version. Concurrent callers share the winning row. Each retry claims a matching generation, and a transaction commits all derived data. A startup scan reclaims interrupted jobs. Every 20 seconds a reconciliation pass resubmits queued work and retries pending file deletions. Failed jobs remain visible to administrators.
 
 ## Patient search
 
@@ -168,7 +168,7 @@ The durable job's normal path is `QUEUED → DOWNLOADING → EXTRACTING_TEXT →
 
 The job ID and generation identify one delivery. Atomic updates claim only queued rows. Each stage also checks the attempt number, so superseded attempts cannot commit clinical results. Attempts use exponential backoff. Failure after the configured limit leaves a sanitized reason and stage history in PostgreSQL. An administrator can requeue it with a fresh generation. AI calls also have bounded retries for rate limits and transient service failures. The queue limits job starts rather than per-document token consumption.
 
-On startup recovery runs before the Redis consumer begins. While running, the periodic pass checks queued jobs and reclaims stages older than the timeout plus 30 seconds. On SIGTERM or SIGINT the server stops accepting HTTP connections, drains workers and closes Redis and database connections. A forced termination may repeat an external model call. Database uniqueness and transactions protect persistent derived records from duplication. Keep one active service instance because startup assumes ownership of interrupted tasks.
+On startup recovery runs before the optional BullMQ consumer begins. While running, the periodic pass checks queued jobs and reclaims stages older than the timeout plus 30 seconds. On SIGTERM or SIGINT the server stops accepting HTTP connections, drains workers and closes Redis and database connections. A forced termination may repeat an external model call. Database uniqueness and transactions protect persistent derived records from duplication. Keep one active service instance because startup assumes ownership of interrupted tasks.
 
 Storage and the database have separate commits. If insertion loses a duplicate race, the application attempts to remove the extra private object. Deleting a document queues file removal inside the database transaction and removes conversations that cite the deleted source. The reconciliation pass retries pending removals. A crash between storage upload and database commit can still leave an unreferenced private object. Periodic storage inventory is advisable for longer deployments.
 
@@ -181,7 +181,7 @@ Storage and the database have separate commits. If insertion loses a duplicate r
 | Search results | 3 minutes | Same scope plus retrieval mode. Chunk IDs are reloaded with tenant and patient predicates |
 | Dashboard totals and series | 20 seconds | Tenant, role and revision. Recent tasks, patients and events are read separately |
 | Last processing progress | 90 seconds | Tenant and job ID. The database remains authoritative |
-| Rate limiting | 60 seconds | IP for authentication and organization plus user ID for workspace traffic |
+| Rate limiting | 60 seconds | Per-process counters by IP for authentication and by organization plus user ID for workspace traffic |
 
 Organization revisions invalidate cached results after uploads, review actions, deletions and role changes. Each authenticated request checks the active session family in PostgreSQL. Role changes revoke the affected member's sessions. The API uses scoped SQL predicates and composite keys. It does not rely on client filters or database row-level security.
 

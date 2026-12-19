@@ -14,7 +14,10 @@ export function setToken(t: string) {
 }
 api.interceptors.request.use((c) => {
   if (token) c.headers.Authorization = 'Bearer ' + token
-  if (c.url?.startsWith('/auth/') && !c.timeout) c.timeout = 20000
+  if (c.url?.startsWith('/auth/') && !c.timeout) {
+    // A sleeping Render instance may still be starting on the first public request.
+    c.timeout = c.url === '/auth/options' || c.url === '/auth/demo' ? 75000 : 20000
+  }
   return c
 })
 function isSession(value: unknown): value is User {

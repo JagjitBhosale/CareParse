@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { isAxiosError } from 'axios'
 import { ArrowRight, FileCheck2, LockKeyhole, ScanLine } from 'lucide-react'
 import { toast } from 'sonner'
 import { Brand, Notice } from '../layouts/Shell'
@@ -9,6 +10,7 @@ export function SignIn({ done }: { done: () => void }) {
   const [register, set] = useState(false),
     [busy, working] = useState(false)
   const options = useData('/auth/options')
+  const status = isAxiosError(options.error) ? options.error.response?.status : undefined
   const ready = !!options.data && !options.isError
   async function submit(path: string, data: object) {
     if (!ready || busy) return
@@ -69,7 +71,13 @@ export function SignIn({ done }: { done: () => void }) {
           </p>
           {options.isError && (
             <div className="hint mismatch" role="alert">
-              <p>CareParse can’t reach the server. Sign-in and registration are unavailable.</p>
+              <p>
+                {status === 429
+                  ? 'Too many requests. Please try again in a minute.'
+                  : status && status >= 500
+                    ? 'The server could not load sign-in options. Please try again shortly.'
+                    : 'CareParse can’t reach the server. Sign-in and registration are unavailable.'}
+              </p>
               <button
                 className="link"
                 type="button"

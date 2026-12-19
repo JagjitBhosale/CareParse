@@ -1,6 +1,6 @@
 # Run and deploy CareParse
 
-Deploy a static Vite frontend and **one Node.js web service**. The API and BullMQ consumer start together. Use an isolated synthetic-only database, storage project and Redis instance for each environment. No external provider credentials are included.
+Deploy a static Vite frontend and **one Node.js web service**. The API and document worker start together. Rate limits use per-process counters and reset on restart. Keep one instance running. Use an isolated synthetic-only database, storage project and Redis instance for each environment. No external provider credentials are included.
 
 ## Local options
 
@@ -38,7 +38,8 @@ Use [backend/.env.example](../backend/.env.example) and [frontend/.env.example](
 | PORT | 3000 locally, supplied by Render | Listen on 0.0.0.0 in production |
 | FRONTEND_URL | http://127.0.0.1:5173 | Exact browser origin with no trailing slash, path or wildcard. Use HTTPS on Render |
 | DATABASE_URL | Neon PostgreSQL connection URI | Keep the provider TLS options. Use the direct endpoint for DDL |
-| REDIS_URL | Upstash TLS URI such as `rediss://default:<token>@<database>.upstash.io:6379` | Used by BullMQ, ioredis cache and rate limiting. The `rediss` scheme is required for TLS |
+| REDIS_URL | Upstash TLS URI such as `rediss://default:<token>@<database>.upstash.io:6379` | Use `rediss` for TLS. Cache failures fall back to bounded process memory |
+| REDIS_MODE | `auto` | Upstash hosts use Redis only for caching and PostgreSQL for jobs. Other hosts use BullMQ. Set `cache` or `bullmq` to override |
 | UPSTASH_REDIS_REST_URL | `https://<database>.upstash.io` | REST endpoint for the optional verification command |
 | UPSTASH_REDIS_REST_TOKEN | Server-only REST token | Used only by `npm run upstash:check`. Keep it out of frontend variables |
 | JWT_ACCESS_SECRET, JWT_REFRESH_SECRET | Two distinct random secrets, at least 32 characters each | Signing and refresh token digest keys. The blueprint generates both |
@@ -54,7 +55,7 @@ Use [backend/.env.example](../backend/.env.example) and [frontend/.env.example](
 | WORKER_CONCURRENCY | 2 | Maximum concurrent processing tasks, 1–16. Reduce to 1 for small hosts |
 | MAX_FILE_SIZE_MB | 12 | Per-file MiB limit, maximum 30. Match the storage bucket limit |
 | JOB_ATTEMPTS, JOB_TIMEOUT_MS | 3, 180000 | Maximum attempts and time budget per processing attempt |
-| QUEUE_PER_MINUTE | 12 | BullMQ start limit. Individual documents may require multiple model calls |
+| QUEUE_PER_MINUTE | 12 | Job start limit for both delivery modes. Individual documents may require multiple model calls |
 | CHUNK_SIZE, CHUNK_OVERLAP | 1100, 160 | Character counts. Overlap must be smaller than size |
 | RRF_K | 60 | Hybrid rank fusion constant |
 | PROCESSING_VERSION | v1 | Change for incompatible extraction or indexing changes |
@@ -66,7 +67,7 @@ The only frontend variable is `VITE_API_URL`. Set it to `/api` locally. In produ
 ## Prepare the managed services
 
 1. In Neon, create an isolated database or branch and a role that can create the vector extension and tables. Use the dashboard's TLS connection string. The migration enables `vector` and builds GIN and HNSW indexes. The server pool allows up to eight connections.
-2. Provision Redis with a dedicated TCP/TLS endpoint and enough connections for the cache, producer and blocking consumer. A REST-only URL cannot serve the blocking worker. Configure `noeviction` and persistence where supported. The worker uses `maxRetriesPerRequest: null`. See [BullMQ connection guidance](https://docs.bullmq.io/guide/connections).
+2. Use the Upstash TLS endpoint with `REDIS_MODE=auto` to avoid worker polling on a metered plan. If the command quota is exhausted, the cache waits 15 minutes before retrying on demand. Sign-in and document processing continue. For BullMQ, provision a dedicated TCP/TLS endpoint with enough connections for the cache, producer and blocking consumer. A REST-only URL cannot serve the blocking worker. Configure `noeviction` and persistence where supported. The worker uses `maxRetriesPerRequest: null`. See [BullMQ connection guidance](https://docs.bullmq.io/guide/connections).
 3. Create a [private Supabase Storage bucket](https://supabase.com/docs/guides/storage/buckets/fundamentals) named `careparse`. Permit PDF, PNG and JPEG. Keep anonymous reads disabled. Authorized previews receive a signed URL valid for 60 seconds. Never log or share those URLs.
 4. Start with the AI key unset. For live experiments, use a restricted project with usage limits and verify model access in that account. Check [structured output](https://aistudio.google.com/docs/structured-output), [generation model](https://aistudio.google.com/docs/models/gemini-3.8-flash), [embedding settings](https://aistudio.google.com/docs/embeddings) and [provider terms](https://aistudio.google.com/docs/terms). Only use fictional training material. Changing vector dimensions requires a schema change and reindexing. Changing the embedding model requires reprocessing for semantic search under the new model.
 5. Reserve a stable frontend origin and backend URL. Prefer HTTPS sibling subdomains on one site to improve cookie compatibility. Keep registration behind access control when enabling billed features. Any visitor who can register a workspace can otherwise consume configured AI quota.
@@ -92,7 +93,7 @@ If **Explore demo workspace** reports that the demo is unavailable, check the Re
 1. Connect the source repository and import [render.yaml](../render.yaml) with [Render Blueprints](https://render.com/docs/blueprint-spec), or create a single Node web service. Choose `backend` as root, Node 24 and one instance. The blueprint leaves service size and billing to the operator.
 2. Set build command `npm ci && npm run build`, start command `npm start` and health check path `/ready`. Set `NPM_CONFIG_PRODUCTION=false` so TypeScript is installed during build. Keep `src/workers/pages.mjs` and `database/` in the service checkout.
 3. Enter the private environment values above. Render supplies the port. Use independent stable signing secrets across restarts. To enable live AI, add `GEMINI_API_KEY` manually in the secret dashboard. Deploy only after preparing the target database and bucket.
-4. Verify `/health`, `/ready` and `/docs/`. Readiness checks the database, Redis and worker state. The private bucket is checked at startup. Do not create an extra worker service or scale the application horizontally.
+4. Verify `/health`, `/ready` and `/docs/`. Readiness checks the database and worker state. It also checks Redis in BullMQ mode. The private bucket is checked at startup. Do not create an extra worker service or scale the application horizontally.
 
 [Render free services](https://render.com/docs/free) can spin down after idle periods. Cold starts delay requests, the local filesystem is ephemeral and processing stops during sleep. A shutdown can interrupt a job. Startup reconciliation can resume only when the service runs again. OCR and PDF rendering can exceed small memory allowances. Reduce concurrency or choose a larger always-on instance for a sustained workload. There is no artificial keep-alive traffic.
 

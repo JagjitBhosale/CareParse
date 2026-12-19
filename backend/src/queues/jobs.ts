@@ -1,6 +1,6 @@
 import { Queue, Worker } from 'bullmq'
 import { Redis } from 'ioredis'
-import { env, log } from '../config/env.js'
+import { bullMQEnabled, env, log } from '../config/env.js'
 import { rows, one } from '../repositories/db.js'
 import { processJob } from '../services/pipeline.js'
 import { purge } from '../services/storage.js'
@@ -12,10 +12,10 @@ export async function createQueue() {
     running = 0,
     scanning = false
   const pending = new Map<string, Promise<void>>()
-  const connection = env.REDIS_URL
+  const connection = bullMQEnabled
     ? new Redis(env.REDIS_URL, { maxRetriesPerRequest: null })
     : undefined
-  const producer = env.REDIS_URL
+  const producer = bullMQEnabled
     ? new Redis(env.REDIS_URL, { maxRetriesPerRequest: 1, commandTimeout: 5000 })
     : undefined
   const queue = producer ? new Queue<Task>('careparse', { connection: producer }) : null
@@ -41,12 +41,20 @@ export async function createQueue() {
   worker?.on('error', warn)
   queue?.on('error', warn)
   worker?.on('failed', (job) => log.warn({ jobId: job?.id }, 'Worker attempt failed'))
+  // PostgreSQL is the durable queue in cache-only mode. processJob claims the
+  // queued generation atomically. Recovery picks up work after a restart.
+  const starts: number[] = []
   async function local(t: Task) {
     while (running >= env.WORKER_CONCURRENCY && !stopped) await delay(40)
     if (stopped) return
     running++
     try {
       for (let i = 0; i < env.JOB_ATTEMPTS && !stopped; i++) {
+        const now = Date.now()
+        while (starts.length && starts[0] <= now - 60000) starts.shift()
+        // Leave excess work QUEUED for the next recovery scan.
+        if (starts.length >= env.QUEUE_PER_MINUTE) return
+        starts.push(now)
         try {
           await processJob(t.org, t.id, t.generation)
           break
@@ -99,6 +107,7 @@ export async function createQueue() {
       scanning = false
     }
   }
+  log.info({ delivery: worker ? 'bullmq' : 'database' }, 'Processing jobs')
   await recover(true)
   if (worker) void worker.run().catch(warn)
   const timer = setInterval(() => void recover().catch(warn), 20000)

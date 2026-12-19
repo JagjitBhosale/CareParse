@@ -32,7 +32,7 @@ try {
     closing = true
     await new Promise<void>((done) => server.close(() => done()))
     await queue.close()
-    await redis?.quit()
+    redis?.disconnect()
     await closeDB()
   }
   process.once('SIGTERM', stop)

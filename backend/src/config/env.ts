@@ -10,6 +10,7 @@ const config = z.object({
   FRONTEND_URL: z.string().url().default('http://127.0.0.1:5173'),
   DATABASE_URL: opt,
   REDIS_URL: opt,
+  REDIS_MODE: z.enum(['auto', 'cache', 'bullmq']).default('auto'),
   UPSTASH_REDIS_REST_URL: opt,
   UPSTASH_REDIS_REST_TOKEN: opt,
   JWT_ACCESS_SECRET: opt,
@@ -56,6 +57,13 @@ if (env.NODE_ENV === 'test') {
   })
 }
 export const prod = env.NODE_ENV === 'production'
+// A blocking worker makes requests even when the queue is empty. Keep metered
+// Upstash endpoints for on-demand caching unless the operator opts into BullMQ.
+export function useBullMQ(url: string, mode = env.REDIS_MODE) {
+  if (!url || mode === 'cache') return false
+  return mode === 'bullmq' || !new URL(url).hostname.toLowerCase().endsWith('.upstash.io')
+}
+export const bullMQEnabled = useBullMQ(env.REDIS_URL)
 if (env.CHUNK_OVERLAP >= env.CHUNK_SIZE || new URL(env.FRONTEND_URL).origin !== env.FRONTEND_URL)
   throw Error('Invalid overlap or FRONTEND_URL origin')
 if (

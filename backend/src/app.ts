@@ -4,7 +4,7 @@ import helmet from 'helmet'
 import cookieParser from 'cookie-parser'
 import cors from 'cors'
 import { randomUUID } from 'node:crypto'
-import { env, log, prod } from './config/env.js'
+import { bullMQEnabled, env, log, prod } from './config/env.js'
 import { routes } from './routes/api.js'
 import { errorHandler, Failure } from './utils/http.js'
 import { one } from './repositories/db.js'
@@ -50,7 +50,7 @@ export function createApp(isReady = () => true) {
   app.get('/ready', async (_req, res) => {
     try {
       await one('SELECT 1 FROM schema_migrations')
-      await redis?.ping()
+      if (bullMQEnabled) await redis?.ping()
       if (!isReady()) throw Error()
       res.json({ status: 'ready' })
     } catch {

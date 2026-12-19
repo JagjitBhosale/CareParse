@@ -7,11 +7,11 @@ import { referrals } from '../controllers/referrals.js'
 import { analytics } from '../controllers/analytics.js'
 import { Router } from 'express'
 import { auth } from '../controllers/auth.js'
-import { redis } from '../services/cache.js'
 import { rateLimit } from 'express-rate-limit'
-import { RedisStore } from 'rate-limit-redis'
 import { env } from '../config/env.js'
 function limit(prefix: string, count: number) {
+  // One API process owns these counters. Never require a paid Redis command
+  // to sign in, and never bypass throttling when the cache is unavailable.
   return rateLimit({
     windowMs: 60000,
     limit: count,
@@ -19,15 +19,6 @@ function limit(prefix: string, count: number) {
     legacyHeaders: false,
     skip: () => env.NODE_ENV === 'test',
     message: { error: 'Too many requests. Please try again in a minute.' },
-    ...(redis
-      ? {
-          store: new RedisStore({
-            prefix: 'cp:' + prefix + ':',
-            sendCommand: async (...args: string[]) =>
-              (await redis!.call(args[0], ...args.slice(1))) as any,
-          }),
-        }
-      : {}),
     ...(prefix === 'user'
       ? { keyGenerator: (req: any) => req.member.org + ':' + req.member.id }
       : {}),

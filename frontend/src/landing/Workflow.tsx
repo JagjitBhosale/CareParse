@@ -248,7 +248,7 @@ const stack = [
   ],
   [
     Cpu,
-    'BullMQ',
+    'Processing',
     'Worker',
     'A worker in the Node.js service claims queued jobs, extracts text, checks the source evidence and indexes each page.',
   ],
@@ -267,8 +267,8 @@ const stack = [
   [
     Layers3,
     'Redis',
-    'Queue & cache',
-    'Redis backs BullMQ job delivery and caches retrieval IDs scoped to the user, patient and organization.',
+    'Cache',
+    'Redis caches retrieval IDs scoped to the user, patient and organization. PostgreSQL keeps queued work available if the cache goes offline.',
   ],
   [
     Sparkles,

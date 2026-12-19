@@ -89,6 +89,13 @@ describe('Workspace controls', () => {
     }
     expect((await response(session)).data).toEqual(session)
   })
+  it('distinguishes a server error from a missing connection', async () => {
+    vi.spyOn(api, 'get').mockRejectedValue({ isAxiosError: true, response: { status: 500 } })
+    renderPage(<SignIn done={vi.fn()} />)
+    expect((await screen.findByRole('alert')).textContent).toContain(
+      'could not load sign-in options',
+    )
+  })
   it('disables sign-in when the server is unreachable and retries the connection', async () => {
     vi.spyOn(api, 'get')
       .mockRejectedValueOnce(new Error('offline'))

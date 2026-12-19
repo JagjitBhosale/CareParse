@@ -103,9 +103,9 @@ The [processing sequence](docs/architecture.md#document-processing), [database d
 | Component | Fresh clone | Hosted configuration |
 | --- | --- | --- |
 | Frontend | React, TypeScript and Vite on port 5173 | Vercel, with `VITE_API_URL` ending in `/api` |
-| Backend | Express on port 3000 | One Render service running the API and BullMQ worker |
+| Backend | Express on port 3000 | One Render service running the API and document worker |
 | Records and search | Embedded PGlite with pgvector | PostgreSQL with pgvector through `DATABASE_URL` |
-| Processing and cache | In-process runner and memory cache | Redis through `REDIS_URL` over TCP or TLS |
+| Processing and cache | In-process runner and memory cache | PostgreSQL jobs and Upstash caching, or BullMQ with dedicated Redis |
 | Original documents | Private files under `backend/data/localdb` | Private Supabase Storage bucket |
 | AI | Optional | Server-only credentials for registered organizations |
 

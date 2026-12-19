@@ -11,6 +11,6 @@ try {
   await prepareDemoWorkspaces(true)
   console.log('Synthetic workspaces ready')
 } finally {
-  await redis?.quit()
+  redis?.disconnect()
   await closeDB()
 }
